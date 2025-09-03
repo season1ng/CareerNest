@@ -1,0 +1,9 @@
+package com.example.careernest.data.repository
+
+import com.example.careernest.data.model.Job
+
+interface JobRepository {
+    suspend fun getJobs(): List<Job>
+    suspend fun addJob(job: Job)
+    suspend fun searchJobs(query: String, types: Set<String>, remoteOptions: Set<String>, minSalary: Int?, maxSalary: Int?): List<Job>
+}
