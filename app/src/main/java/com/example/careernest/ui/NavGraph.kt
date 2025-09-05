@@ -17,6 +17,12 @@ fun NavGraph(navController: NavHostController) {
             }
             JobScreen(navController = navController, viewModel = viewModel)
         }
-        // later: add jobDetail, profile, chat...
+        composable("chat") {
+            ChatScreen(navController = navController)
+        }
+        composable("profile") {
+            ProfileScreen(navController = navController)
+        }
+        // later: add jobDetail...
     }
 }

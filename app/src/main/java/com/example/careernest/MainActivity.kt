@@ -11,12 +11,14 @@ import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation.compose.rememberNavController
+import com.example.careernest.ui.BottomNavigationBar
 import com.example.careernest.ui.NavGraph
 import com.example.careernest.ui.theme.CareerNestTheme
 
@@ -47,8 +49,18 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun JobApp() {
     val navController = rememberNavController()
-    Surface(color = MaterialTheme.colorScheme.background) {
-        NavGraph(navController = navController)
+    
+    Scaffold(
+        bottomBar = {
+            BottomNavigationBar(navController = navController)
+        }
+    ) { innerPadding ->
+        Surface(
+            modifier = Modifier.padding(innerPadding),
+            color = MaterialTheme.colorScheme.background
+        ) {
+            NavGraph(navController = navController)
+        }
     }
 }
 
