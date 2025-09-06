@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "374581197070",
+    "project_id": "careernestnew",
+    "storage_bucket": "careernestnew.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:374581197070:android:eb58eff230b5d6b32d3f5f",
+        "android_client_info": {
+          "package_name": "com.example.careernest"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD9TnjMOiSMA5WHHh-9oim6RX__SZQoVPI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
