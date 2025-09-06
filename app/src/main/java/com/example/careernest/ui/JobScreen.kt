@@ -12,6 +12,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,9 +30,11 @@ fun JobScreen(
     viewModel: JobViewModel = viewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    var showFilters by remember { mutableStateOf(false) }
+    var showFilters by rememberSaveable { mutableStateOf(false) }
     val jobTypes = listOf("Full Time", "Part Time")
     val options = listOf("Remote", "On-site", "Hybrid")
+    var minSalaryText by rememberSaveable { mutableStateOf("") }
+    var maxSalaryText by rememberSaveable { mutableStateOf("") }
 
     Column(
         modifier = Modifier
@@ -155,17 +158,21 @@ fun JobScreen(
                     }
                     Row {
                         OutlinedTextField(
-                            value = uiState.minSalary.toString(),
-                            onValueChange = { viewModel.minSalaryChange(it) },
-                            placeholder = { Text("...") },
-                            modifier = Modifier.width(100.dp).height(25.dp)
+                            value = minSalaryText,
+                            onValueChange = { newText ->
+                                minSalaryText = newText
+                                viewModel.minSalaryChange(newText) },
+                            placeholder = { Text("Min") },
+                            modifier = Modifier.width(100.dp)
                         )
                         Spacer(Modifier.width(20.dp))
                         OutlinedTextField(
-                            value = uiState.maxSalary.toString(),
-                            onValueChange = { viewModel.maxSalaryChange(it) },
-                            placeholder = { Text("...") },
-                            modifier = Modifier.width(100.dp).height(25.dp)
+                            value = maxSalaryText,
+                            onValueChange = { newText ->
+                                maxSalaryText = newText
+                                viewModel.maxSalaryChange(newText) },
+                            placeholder = { Text("Max") },
+                            modifier = Modifier.width(100.dp)
                         )
                     }
                 }
