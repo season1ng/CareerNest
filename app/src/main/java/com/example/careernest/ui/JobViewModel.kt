@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
 class JobViewModel(
-    private val repository: JobRepository
+    private val repository: JobRepository = FakeJobRepository()
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(JobUiState())

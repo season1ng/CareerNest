@@ -14,12 +14,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Divider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -75,35 +77,31 @@ fun JobCard(job: Job, onApplyClick: () -> Unit) {
             // LOWER HALF (Job details)
             Column(
                 modifier = Modifier
-                    .weight(1f)
                     .fillMaxWidth()
                     .padding(12.dp),
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
-                Row(
-                    modifier = Modifier
-                        .padding(10.dp)
-                        .fillMaxWidth()
-                ){
-                    Column {
-                        Text(job.title, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
-                        Text(job.type)
-                        Text(job.location)
-                        Text(job.workHours)
-                        Text("RM" + job.minSalary.toString() + " - RM" + job.maxSalary.toString())
-                    }
+                Column {
+                    Text(job.title, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+                    Text(job.type)
+                    Text(job.location)
+                    Text(job.workHours)
 
-                    Column (
-                        modifier = Modifier.fillMaxSize(),
-                        horizontalAlignment = Alignment.End,
-                        verticalArrangement = Arrangement.Bottom
-                    ){
-                        Spacer(modifier = Modifier.height(50.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("RM${job.minSalary} - RM${job.maxSalary}")
                         Button(
                             onClick = onApplyClick,
-                            modifier = Modifier.align(Alignment.End)
+                            modifier = Modifier.height(30.dp).width(100.dp),
+                            contentPadding = PaddingValues(
+                                horizontal = 16.dp, // keep reasonable horizontal padding
+                                vertical = 0.dp     // lower vertical padding
+                            )
                         ) {
-                            Text("Apply")
+                            Text("Apply", fontSize = 14.sp)
                         }
                     }
                 }

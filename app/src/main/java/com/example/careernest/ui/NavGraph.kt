@@ -5,16 +5,13 @@ import androidx.compose.runtime.remember
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import com.example.careernest.data.repository.FakeJobRepository
-
+import androidx.lifecycle.viewmodel.compose.viewModel
 
 @Composable
 fun NavGraph(navController: NavHostController) {
     NavHost(navController = navController, startDestination = "job") {
         composable("job") {
-            val viewModel = remember {
-                JobViewModel(FakeJobRepository())
-            }
+            val viewModel: JobViewModel = viewModel() // no factory needed
             JobScreen(navController = navController, viewModel = viewModel)
         }
         // later: add jobDetail, profile, chat...

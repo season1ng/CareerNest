@@ -2,6 +2,8 @@ package com.example.careernest.ui
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -33,8 +35,6 @@ fun JobScreen(
     var showFilters by rememberSaveable { mutableStateOf(false) }
     val jobTypes = listOf("Full Time", "Part Time")
     val options = listOf("Remote", "On-site", "Hybrid")
-    var minSalaryText by rememberSaveable { mutableStateOf("") }
-    var maxSalaryText by rememberSaveable { mutableStateOf("") }
 
     Column(
         modifier = Modifier
@@ -112,6 +112,7 @@ fun JobScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(25.dp)
+                    .verticalScroll(rememberScrollState())
             ) {
                 // Example filter UI
                 Text("Work Types", fontWeight = FontWeight.Bold)
@@ -158,19 +159,15 @@ fun JobScreen(
                     }
                     Row {
                         OutlinedTextField(
-                            value = minSalaryText,
-                            onValueChange = { newText ->
-                                minSalaryText = newText
-                                viewModel.minSalaryChange(newText) },
+                            value = uiState.minSalary?.toString() ?: "",
+                            onValueChange = { viewModel.minSalaryChange(it) },
                             placeholder = { Text("Min") },
                             modifier = Modifier.width(100.dp)
                         )
                         Spacer(Modifier.width(20.dp))
                         OutlinedTextField(
-                            value = maxSalaryText,
-                            onValueChange = { newText ->
-                                maxSalaryText = newText
-                                viewModel.maxSalaryChange(newText) },
+                            value = uiState.maxSalary?.toString() ?: "",
+                            onValueChange = { viewModel.maxSalaryChange(it) },
                             placeholder = { Text("Max") },
                             modifier = Modifier.width(100.dp)
                         )
