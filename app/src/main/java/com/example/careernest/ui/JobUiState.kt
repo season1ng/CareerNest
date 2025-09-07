@@ -7,8 +7,8 @@ data class JobUiState(
     val selectedTypes: Set<String> = emptySet(),
     val remoteOptions: Set<String> = emptySet(),
     val jobs: List<Job> = emptyList(),
-    val minSalary: Int? = 0,
-    val maxSalary: Int? = 0,
+    val minSalary: Int? = null,
+    val maxSalary: Int? = null,
     val isLoading: Boolean = false,
     val errorMessage: String? = null
 )
