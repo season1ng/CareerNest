@@ -10,17 +10,30 @@ import com.example.careernest.data.repository.FakeCompanyRepository
 import com.example.careernest.data.repository.FakeJobRepository
 import com.example.careernest.ui.screens.ChatScreen
 import com.example.careernest.ui.screens.ProfileScreen
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.createSavedStateHandle
+import androidx.lifecycle.viewmodel.CreationExtras
 
 @Composable
 fun NavGraph(navController: NavHostController) {
     NavHost(navController = navController, startDestination = "job") {
         composable("job") {
-            val viewModel = remember {
-                JobViewModel(
-                    jobRepository = FakeJobRepository(),
-                    companyRepository = FakeCompanyRepository()
-                )
-            }
+            val viewModel: JobViewModel = viewModel(
+                factory = object : ViewModelProvider.Factory {
+                    override fun <T : ViewModel> create(
+                        modelClass: Class<T>,
+                        extras: CreationExtras
+                    ): T {
+                        val savedStateHandle = extras.createSavedStateHandle()
+                        return JobViewModel(
+                            jobRepository = FakeJobRepository(),
+                            companyRepository = FakeCompanyRepository(),
+                            savedStateHandle = savedStateHandle
+                        ) as T
+                    }
+                }
+            )
             JobScreen(navController = navController, viewModel = viewModel)
         }
         composable("chat") {

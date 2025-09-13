@@ -1,5 +1,6 @@
 package com.example.careernest.ui
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.careernest.data.repository.CompanyRepository
@@ -11,16 +12,38 @@ import kotlinx.coroutines.launch
 
 class JobViewModel(
     private val jobRepository: JobRepository,
-    private val companyRepository: CompanyRepository
+    private val companyRepository: CompanyRepository,
+    private val savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(JobUiState())
+    private val _uiState = MutableStateFlow(
+        JobUiState(
+            searchMode = savedStateHandle.get<SearchMode>("search_mode") ?: SearchMode.JOB,
+            query = savedStateHandle.get<String>("query") ?: "",
+            selectedTypes = savedStateHandle.get<Set<String>>("selected_types") ?: emptySet(),
+            remoteOptions = savedStateHandle.get<Set<String>>("remote_options") ?: emptySet(),
+            minSalary = savedStateHandle.get<Int>("min_salary"),
+            maxSalary = savedStateHandle.get<Int>("max_salary")
+        )
+    )
     val uiState: StateFlow<JobUiState> = _uiState.asStateFlow()
 
     init {
-        // Load initial data
-        loadInitialJobs()
-        loadInitialCompanies() // Load both so switching is instant
+        // Load initial data based on restored state
+        when (_uiState.value.searchMode) {
+            SearchMode.JOB -> {
+                loadInitialJobs()
+                if (_uiState.value.query.isNotEmpty()) {
+                    searchJobs(_uiState.value.query)
+                }
+            }
+            SearchMode.COMPANY -> {
+                loadInitialCompanies()
+                if (_uiState.value.query.isNotEmpty()) {
+                    searchCompanies(_uiState.value.query)
+                }
+            }
+        }
     }
 
     private fun loadInitialJobs() {
@@ -51,6 +74,12 @@ class JobViewModel(
     }
 
     fun onSearchModeChange(mode: SearchMode) {
+        savedStateHandle["search_mode"] = mode  // Add this line
+        savedStateHandle["query"] = ""          // Add this line
+        savedStateHandle["selected_types"] = emptySet<String>()  // Add this line
+        savedStateHandle["remote_options"] = emptySet<String>()  // Add this line
+        savedStateHandle["min_salary"] = null   // Add this line
+        savedStateHandle["max_salary"] = null   // Add this line
         // Clear query and filters when switching modes
         _uiState.value = _uiState.value.copy(
             searchMode = mode,
@@ -79,6 +108,7 @@ class JobViewModel(
     }
 
     fun onQueryChange(query: String) {
+        savedStateHandle["query"] = query
         _uiState.value = _uiState.value.copy(query = query)
 
         // Use current searchMode from uiState
@@ -141,6 +171,7 @@ class JobViewModel(
         } else {
             _uiState.value.selectedTypes - type
         }
+        savedStateHandle["selected_types"] = newTypes
         _uiState.value = _uiState.value.copy(selectedTypes = newTypes)
 
         // Re-apply search with current query and new filters
@@ -159,6 +190,7 @@ class JobViewModel(
         } else {
             _uiState.value.remoteOptions - option
         }
+        savedStateHandle["remote_options"] = newOptions
         _uiState.value = _uiState.value.copy(remoteOptions = newOptions)
 
         if (_uiState.value.searchMode == SearchMode.JOB) {
@@ -172,6 +204,7 @@ class JobViewModel(
 
     fun minSalaryChange(salary: String) {
         val minSalary = salary.toIntOrNull()
+        savedStateHandle["min_salary"] = minSalary
         _uiState.value = _uiState.value.copy(minSalary = minSalary)
 
         if (_uiState.value.searchMode == SearchMode.JOB) {
@@ -185,6 +218,7 @@ class JobViewModel(
 
     fun maxSalaryChange(salary: String) {
         val maxSalary = salary.toIntOrNull()
+        savedStateHandle["max_salary"] = maxSalary
         _uiState.value = _uiState.value.copy(maxSalary = maxSalary)
 
         if (_uiState.value.searchMode == SearchMode.JOB) {

@@ -1,12 +1,16 @@
 package com.example.careernest.ui
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -45,9 +49,12 @@ fun JobScreen(
     val jobTypes = listOf("Full Time", "Part Time")
     val options = listOf("Remote", "On-site", "Hybrid")
 
+    val keyboardController = LocalSoftwareKeyboardController.current
+
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .imePadding()
             .padding(WindowInsets.safeDrawing.asPaddingValues())
     ) {
         Text(
@@ -66,6 +73,7 @@ fun JobScreen(
         ) {
             Button(
                 onClick = {
+                    keyboardController?.hide()
                     showFilters = false
                     viewModel.onSearchModeChange(SearchMode.JOB)
                 },
@@ -93,6 +101,7 @@ fun JobScreen(
             Spacer(Modifier.width(10.dp))
             Button(
                 onClick = {
+                    keyboardController?.hide()
                     showFilters = false
                     viewModel.onSearchModeChange(SearchMode.COMPANY)
                 },
@@ -230,7 +239,7 @@ fun JobScreen(
             }
         }
 
-        LazyColumn(Modifier.padding(20.dp)) {
+        LazyColumn(Modifier.padding(top = 20.dp, start = 20.dp, end = 20.dp, bottom = 80.dp)) {
             // Only show "Recommended" in JOB mode
             if (currentSearchMode == SearchMode.JOB) {
                 item {
