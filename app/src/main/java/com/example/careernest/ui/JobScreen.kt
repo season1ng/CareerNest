@@ -54,7 +54,6 @@ fun JobScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .imePadding()
             .padding(WindowInsets.safeDrawing.asPaddingValues())
     ) {
         Text(
