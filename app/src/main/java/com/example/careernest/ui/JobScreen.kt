@@ -10,6 +10,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -18,7 +19,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.focusModifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -26,13 +27,21 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 
+enum class SearchMode {
+    JOB, COMPANY
+}
+
 @Composable
 fun JobScreen(
-    navController: NavController, //later on used on onclick for some navigation
+    navController: NavController,
     viewModel: JobViewModel = viewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
     var showFilters by rememberSaveable { mutableStateOf(false) }
+
+    // Use ViewModel's searchMode instead of local state
+    val currentSearchMode = uiState.searchMode
+
     val jobTypes = listOf("Full Time", "Part Time")
     val options = listOf("Remote", "On-site", "Hybrid")
 
@@ -46,17 +55,27 @@ fun JobScreen(
             style = MaterialTheme.typography.titleMedium,
             fontSize = 15.sp,
             fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(start=25.dp,bottom=5.dp)
+            modifier = Modifier.padding(start = 25.dp, bottom = 5.dp)
         )
+
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(start = 25.dp, bottom = 13.dp)
                 .align(Alignment.Start)
-        ){
+        ) {
             Button(
-                onClick = { /**/ },
+                onClick = {
+                    showFilters = false
+                    viewModel.onSearchModeChange(SearchMode.JOB)
+                },
                 contentPadding = PaddingValues(0.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = if (currentSearchMode == SearchMode.JOB)
+                        MaterialTheme.colorScheme.primary
+                    else
+                        MaterialTheme.colorScheme.outline
+                ),
                 modifier = Modifier
                     .height(25.dp)
                     .width(80.dp)
@@ -64,13 +83,26 @@ fun JobScreen(
                 Text(
                     "Job",
                     fontSize = 15.sp,
-                    textAlign = TextAlign.Center
+                    textAlign = TextAlign.Center,
+                    color = if (currentSearchMode == SearchMode.JOB)
+                        Color.White
+                    else
+                        MaterialTheme.colorScheme.onSurface
                 )
             }
             Spacer(Modifier.width(10.dp))
             Button(
-                onClick = { /**/ },
+                onClick = {
+                    showFilters = false
+                    viewModel.onSearchModeChange(SearchMode.COMPANY)
+                },
                 contentPadding = PaddingValues(0.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = if (currentSearchMode == SearchMode.COMPANY)
+                        MaterialTheme.colorScheme.primary
+                    else
+                        MaterialTheme.colorScheme.outline
+                ),
                 modifier = Modifier
                     .height(25.dp)
                     .width(80.dp)
@@ -78,7 +110,11 @@ fun JobScreen(
                 Text(
                     "Company",
                     fontSize = 15.sp,
-                    textAlign = TextAlign.Center
+                    textAlign = TextAlign.Center,
+                    color = if (currentSearchMode == SearchMode.COMPANY)
+                        Color.White
+                    else
+                        MaterialTheme.colorScheme.onSurface
                 )
             }
         }
@@ -86,114 +122,160 @@ fun JobScreen(
         OutlinedTextField(
             value = uiState.query,
             onValueChange = { viewModel.onQueryChange(it) },
-            placeholder = { Text("Enter keywords") },
+            placeholder = {
+                Text(
+                    if (currentSearchMode == SearchMode.JOB)
+                        "Enter keywords"
+                    else
+                        "Enter company name"
+                )
+            },
             trailingIcon = { Icon(Icons.Default.Search, contentDescription = "Search") },
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(start = 25.dp, end = 25.dp)
         )
 
-        Button(
-            onClick = { showFilters = !showFilters },
-            contentPadding = PaddingValues(0.dp),
-            modifier = Modifier
-                .height(35.dp)
-                .width(150.dp)
-                .align(Alignment.End)
-                .padding(top = 8.dp, end = 25.dp)
-        ) {
-            Text(
-                if (showFilters) "Hide Filters" else "Show Filters",
-                fontSize = 15.sp
-            )
-        }
-        AnimatedVisibility(visible = showFilters) {
-            Column(
+        // Only show filters button and filters for Job search mode
+        if (currentSearchMode == SearchMode.JOB) {
+            Button(
+                onClick = { showFilters = !showFilters },
+                contentPadding = PaddingValues(0.dp),
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(25.dp)
-                    .verticalScroll(rememberScrollState())
+                    .height(35.dp)
+                    .width(150.dp)
+                    .align(Alignment.End)
+                    .padding(top = 8.dp, end = 25.dp)
             ) {
-                // Example filter UI
-                Text("Work Types", fontWeight = FontWeight.Bold)
-                Row {
-                    jobTypes.forEach { type ->
-                        val isChecked = uiState.selectedTypes.contains(type)
+                Text(
+                    if (showFilters) "Hide Filters" else "Show Filters",
+                    fontSize = 15.sp
+                )
+            }
 
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Checkbox(
-                                checked = isChecked,
-                                onCheckedChange = { checked ->
-                                    viewModel.onTypeChange(type, checked)
-                                }
-                            )
-                            Text(text = type)
+            AnimatedVisibility(visible = showFilters) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(25.dp)
+                        .verticalScroll(rememberScrollState())
+                ) {
+                    // Work Types filter
+                    Text("Work Types", fontWeight = FontWeight.Bold)
+                    Row {
+                        jobTypes.forEach { type ->
+                            val isChecked = uiState.selectedTypes.contains(type)
+
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Checkbox(
+                                    checked = isChecked,
+                                    onCheckedChange = { checked ->
+                                        viewModel.onTypeChange(type, checked)
+                                    }
+                                )
+                                Text(text = type)
+                            }
                         }
                     }
-                }
 
-                // Example dropdown or checkbox
-                Text("Remote Options", fontWeight = FontWeight.Bold)
-                Row {
-                    options.forEach { option ->
-                        val isChecked = uiState.remoteOptions.contains(option)
+                    // Remote Options filter
+                    Text("Remote Options", fontWeight = FontWeight.Bold)
+                    Row {
+                        options.forEach { option ->
+                            val isChecked = uiState.remoteOptions.contains(option)
 
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Checkbox(
-                                checked = isChecked,
-                                onCheckedChange = { checked ->
-                                    viewModel.onRemoteOptionsChange(option, checked)
-                                }
-                            )
-                            Text(text = option)
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Checkbox(
+                                    checked = isChecked,
+                                    onCheckedChange = { checked ->
+                                        viewModel.onRemoteOptionsChange(option, checked)
+                                    }
+                                )
+                                Text(text = option)
+                            }
                         }
                     }
-                }
 
-                Text("Salary (MYR per month)", fontWeight = FontWeight.Bold)
-                Column (Modifier.padding(start=8.dp)){
-                    Row {
-                        Text("From", modifier = Modifier.align(Alignment.CenterVertically).width(100.dp))
-                        Spacer(Modifier.width(20.dp))
-                        Text("To", modifier = Modifier.align(Alignment.CenterVertically).width(100.dp))
-                    }
-                    Row {
-                        OutlinedTextField(
-                            value = uiState.minSalary?.toString() ?: "",
-                            onValueChange = { viewModel.minSalaryChange(it) },
-                            placeholder = { Text("Min") },
-                            modifier = Modifier.width(100.dp)
-                        )
-                        Spacer(Modifier.width(20.dp))
-                        OutlinedTextField(
-                            value = uiState.maxSalary?.toString() ?: "",
-                            onValueChange = { viewModel.maxSalaryChange(it) },
-                            placeholder = { Text("Max") },
-                            modifier = Modifier.width(100.dp)
-                        )
+                    // Salary filter
+                    Text("Salary (MYR per month)", fontWeight = FontWeight.Bold)
+                    Column(Modifier.padding(start = 8.dp)) {
+                        Row {
+                            Text(
+                                "From",
+                                modifier = Modifier.align(Alignment.CenterVertically).width(100.dp)
+                            )
+                            Spacer(Modifier.width(20.dp))
+                            Text(
+                                "To",
+                                modifier = Modifier.align(Alignment.CenterVertically).width(100.dp)
+                            )
+                        }
+                        Row {
+                            OutlinedTextField(
+                                value = uiState.minSalary?.toString() ?: "",
+                                onValueChange = { viewModel.minSalaryChange(it) },
+                                placeholder = { Text("Min") },
+                                modifier = Modifier.width(100.dp)
+                            )
+                            Spacer(Modifier.width(20.dp))
+                            OutlinedTextField(
+                                value = uiState.maxSalary?.toString() ?: "",
+                                onValueChange = { viewModel.maxSalaryChange(it) },
+                                placeholder = { Text("Max") },
+                                modifier = Modifier.width(100.dp)
+                            )
+                        }
                     }
                 }
             }
         }
 
-        LazyColumn (Modifier.padding(20.dp)){
+        LazyColumn(Modifier.padding(20.dp)) {
+            // Only show "Recommended" in JOB mode
+            if (currentSearchMode == SearchMode.JOB) {
+                item {
+                    Text(
+                        "Recommended",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontSize = 25.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(start = 10.dp, bottom = 12.dp)
+                    )
+                }
+            }
+
+            // Debug info - remove this later
             item {
                 Text(
-                    "Recommended",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontSize = 25.sp,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(start=10.dp,bottom = 12.dp)
+                    "Debug: Mode=${currentSearchMode}, Jobs=${uiState.jobs.size}, Companies=${uiState.companies.size}",
+                    fontSize = 10.sp,
+                    color = Color.Gray
                 )
+                Spacer(Modifier.height(8.dp))
             }
-            items(uiState.jobs) { job ->
-                JobCard(
-                    job = job,
-                    onApplyClick = {
-                        // later: navController.navigate("jobDetail/${job.id}")
-                    }
-                )
-                Spacer(Modifier.height(20.dp))
+
+            if (currentSearchMode == SearchMode.COMPANY) {
+                // Display companies
+                items(uiState.companies) { company ->
+                    CompanyCard(
+                        company = company,
+                        onViewClick = {
+                            // Navigate to company details
+                        }
+                    )
+                    Spacer(Modifier.height(20.dp))
+                }
+            } else {
+                // Display jobs
+                items(uiState.jobs) { job ->
+                    JobCard(
+                        job = job,
+                        onApplyClick = {
+                            // later: navController.navigate("jobDetail/${job.id}")
+                        }
+                    )
+                    Spacer(Modifier.height(20.dp))
+                }
             }
         }
     }
