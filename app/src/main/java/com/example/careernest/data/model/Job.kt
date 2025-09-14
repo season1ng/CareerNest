@@ -28,5 +28,7 @@ data class Job(
     val location: String = "",
     val workHours: String = "",
     val minSalary: Int = 0,
-    val maxSalary: Int = 0
+    val maxSalary: Int = 0,
+    val description: String = "",
+    val benefits: String = ""
 )

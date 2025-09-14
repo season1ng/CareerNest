@@ -279,7 +279,7 @@ fun JobScreen(
                     JobCard(
                         job = job,
                         onApplyClick = {
-                            // later: navController.navigate("jobDetail/${job.id}")
+                            navController.navigate("jobDetail/${job.id}")
                         }
                     )
                     Spacer(Modifier.height(20.dp))

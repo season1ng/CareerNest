@@ -42,5 +42,30 @@ fun NavGraph(navController: NavHostController) {
         composable("profile") {
             ProfileScreen(navController = navController)
         }
+        composable("jobDetail/{jobId}") { backStackEntry ->
+            val jobId = backStackEntry.arguments?.getString("jobId") ?: return@composable
+
+            val viewModel: JobViewModel = viewModel(
+                factory = object : ViewModelProvider.Factory {
+                    override fun <T : ViewModel> create(
+                        modelClass: Class<T>,
+                        extras: CreationExtras
+                    ): T {
+                        val savedStateHandle = extras.createSavedStateHandle()
+                        return JobViewModel(
+                            jobRepository = FakeJobRepository(),
+                            companyRepository = FakeCompanyRepository(),
+                            savedStateHandle = savedStateHandle
+                        ) as T
+                    }
+                }
+            )
+
+            JobDetailScreen(
+                navController = navController,
+                jobId = jobId,
+                viewModel = viewModel
+            )
+        }
     }
 }

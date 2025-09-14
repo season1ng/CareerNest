@@ -3,6 +3,7 @@ package com.example.careernest.ui
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.careernest.data.model.Job
 import com.example.careernest.data.repository.CompanyRepository
 import com.example.careernest.data.repository.JobRepository
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -228,6 +229,10 @@ class JobViewModel(
                 searchJobs("")
             }
         }
+    }
+
+    fun getJobById(jobId: String): Job? {
+        return _uiState.value.jobs.find { it.id == jobId }
     }
 }
 
