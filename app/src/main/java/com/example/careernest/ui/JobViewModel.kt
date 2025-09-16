@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.careernest.data.model.Job
 import com.example.careernest.data.repository.CompanyRepository
 import com.example.careernest.data.repository.JobRepository
+import com.example.careernest.ui.screens.SearchMode
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

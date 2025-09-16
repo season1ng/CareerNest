@@ -1,7 +1,6 @@
 package com.example.careernest.ui
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -14,6 +13,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.CreationExtras
+import com.example.careernest.ui.screens.ApplicationFormScreen
+import com.example.careernest.ui.screens.JobDetailScreen
+import com.example.careernest.ui.screens.JobScreen
 
 @Composable
 fun NavGraph(navController: NavHostController) {
@@ -67,5 +69,31 @@ fun NavGraph(navController: NavHostController) {
                 viewModel = viewModel
             )
         }
+        composable("applicationForm/{jobId}") { backStackEntry ->
+            val jobId = backStackEntry.arguments?.getString("jobId") ?: return@composable
+
+            val viewModel: JobViewModel = viewModel(
+                factory = object : ViewModelProvider.Factory {
+                    override fun <T : ViewModel> create(
+                        modelClass: Class<T>,
+                        extras: CreationExtras
+                    ): T {
+                        val savedStateHandle = extras.createSavedStateHandle()
+                        return JobViewModel(
+                            jobRepository = FakeJobRepository(),
+                            companyRepository = FakeCompanyRepository(),
+                            savedStateHandle = savedStateHandle
+                        ) as T
+                    }
+                }
+            )
+
+            ApplicationFormScreen(
+                navController = navController,
+                jobId = jobId,
+                viewModel = viewModel
+            )
+        }
+
     }
 }

@@ -1,4 +1,4 @@
-package com.example.careernest.ui
+package com.example.careernest.ui.screens
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -7,13 +7,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.example.careernest.ui.JobViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -45,7 +45,7 @@ fun JobDetailScreen(
                 shadowElevation = 4.dp
             ) {
                 Button( // HERE GOT UI PROBLEM
-                    onClick = { /* apply action */ },
+                    onClick = { navController.navigate("applicationForm/${job.id}") },
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(top = 16.dp, bottom = 116.dp, start = 16.dp, end = 16.dp)
