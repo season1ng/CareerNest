@@ -95,7 +95,6 @@ fun BottomNavigationApp(navController: NavHostController) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
         ) {
             NavGraph(navController = navController)
         }

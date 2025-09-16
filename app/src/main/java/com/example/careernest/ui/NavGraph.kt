@@ -1,14 +1,18 @@
 package com.example.careernest.ui
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.careernest.data.repository.FakeCompanyRepository
 import com.example.careernest.data.repository.FakeJobRepository
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.createSavedStateHandle
+import androidx.lifecycle.viewmodel.CreationExtras
 import com.example.careernest.ui.screens.*
 import java.net.URLDecoder
 import java.nio.charset.StandardCharsets
@@ -23,10 +27,26 @@ fun NavGraph(navController: NavHostController) {
 
     NavHost(navController = navController, startDestination = "job") {
         composable("job") {
-            val jobViewModel = remember {
-                JobViewModel(FakeJobRepository())
-            }
-            JobScreen(navController = navController, viewModel = jobViewModel)
+            val viewModel: JobViewModel = viewModel(
+                factory = object : ViewModelProvider.Factory {
+                    override fun <T : ViewModel> create(
+                        modelClass: Class<T>,
+                        extras: CreationExtras
+                    ): T {
+                        val savedStateHandle = extras.createSavedStateHandle()
+                        return JobViewModel(
+                            jobRepository = FakeJobRepository(),
+                            companyRepository = FakeCompanyRepository(),
+                            savedStateHandle = savedStateHandle
+                        ) as T
+                    }
+                }
+            )
+            JobScreen(navController = navController, viewModel = viewModel)
+//             val jobViewModel = remember {
+//                 JobViewModel(FakeJobRepository())
+//             }
+//             JobScreen(navController = navController, viewModel = jobViewModel)
         }
         composable("chat") {
             ChatScreen(navController = navController)
@@ -83,5 +103,56 @@ fun NavGraph(navController: NavHostController) {
                 fileType = fileType
             )
         }
+        composable("jobDetail/{jobId}") { backStackEntry ->
+            val jobId = backStackEntry.arguments?.getString("jobId") ?: return@composable
+
+            val viewModel: JobViewModel = viewModel(
+                factory = object : ViewModelProvider.Factory {
+                    override fun <T : ViewModel> create(
+                        modelClass: Class<T>,
+                        extras: CreationExtras
+                    ): T {
+                        val savedStateHandle = extras.createSavedStateHandle()
+                        return JobViewModel(
+                            jobRepository = FakeJobRepository(),
+                            companyRepository = FakeCompanyRepository(),
+                            savedStateHandle = savedStateHandle
+                        ) as T
+                    }
+                }
+            )
+
+            JobDetailScreen(
+                navController = navController,
+                jobId = jobId,
+                viewModel = viewModel
+            )
+        }
+        composable("applicationForm/{jobId}") { backStackEntry ->
+            val jobId = backStackEntry.arguments?.getString("jobId") ?: return@composable
+
+            val viewModel: JobViewModel = viewModel(
+                factory = object : ViewModelProvider.Factory {
+                    override fun <T : ViewModel> create(
+                        modelClass: Class<T>,
+                        extras: CreationExtras
+                    ): T {
+                        val savedStateHandle = extras.createSavedStateHandle()
+                        return JobViewModel(
+                            jobRepository = FakeJobRepository(),
+                            companyRepository = FakeCompanyRepository(),
+                            savedStateHandle = savedStateHandle
+                        ) as T
+                    }
+                }
+            )
+
+            ApplicationFormScreen(
+                navController = navController,
+                jobId = jobId,
+                viewModel = viewModel
+            )
+        }
+
     }
 }
