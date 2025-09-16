@@ -4,21 +4,27 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.careernest.data.repository.FakeCompanyRepository
 import com.example.careernest.data.repository.FakeJobRepository
-import com.example.careernest.ui.screens.ChatScreen
-import com.example.careernest.ui.screens.ProfileScreen
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.CreationExtras
-import com.example.careernest.ui.screens.ApplicationFormScreen
-import com.example.careernest.ui.screens.JobDetailScreen
-import com.example.careernest.ui.screens.JobScreen
+import com.example.careernest.ui.screens.*
+import java.net.URLDecoder
+import java.nio.charset.StandardCharsets
 
 @Composable
 fun NavGraph(navController: NavHostController) {
+
+    val userViewModel: UserViewModel = viewModel()
+    val jobPreferencesViewModel: JobPreferencesViewModel = viewModel()
+    val resumeViewModel: ResumeViewModel = viewModel()
+    val educationViewModel: EducationViewModel = viewModel()
+
     NavHost(navController = navController, startDestination = "job") {
         composable("job") {
             val viewModel: JobViewModel = viewModel(
@@ -37,12 +43,65 @@ fun NavGraph(navController: NavHostController) {
                 }
             )
             JobScreen(navController = navController, viewModel = viewModel)
+//             val jobViewModel = remember {
+//                 JobViewModel(FakeJobRepository())
+//             }
+//             JobScreen(navController = navController, viewModel = jobViewModel)
         }
         composable("chat") {
             ChatScreen(navController = navController)
         }
         composable("profile") {
-            ProfileScreen(navController = navController)
+            ProfileScreen(navController = navController, userViewModel = userViewModel)
+        }
+        composable("application") {
+            ApplicationScreen(navController = navController)
+        }
+        composable("personal_information") {
+            PersonalInformationScreen(navController = navController, userViewModel = userViewModel)
+        }
+        composable("job_preferences") {
+            JobPreferencesScreen(navController = navController, jobPreferencesViewModel = jobPreferencesViewModel)
+        }
+        composable("add_education?educationId={educationId}",
+            arguments = listOf(navArgument("educationId") {
+                type = NavType.StringType
+                nullable = true
+            })
+        ) { backStackEntry ->
+            AddEducationScreen(
+                navController = navController,
+                educationViewModel = educationViewModel,
+                educationId = backStackEntry.arguments?.getString("educationId")
+            )
+        }
+        composable("education_background") {
+            EducationBackgroundScreen(
+                navController = navController,
+                educationViewModel = educationViewModel
+            )
+        }
+        composable("resume") {
+            ResumeScreen(navController = navController, resumeViewModel = resumeViewModel)
+        }
+        composable("edit_resume") {
+            EditResumeScreen(navController = navController, resumeViewModel = resumeViewModel)
+        }
+        composable("resume_viewer/{filePath}/{fileName}/{fileType}") { backStackEntry ->
+            val filePath = backStackEntry.arguments?.getString("filePath")?.let {
+                URLDecoder.decode(it, StandardCharsets.UTF_8.toString())
+            } ?: ""
+            val fileName = backStackEntry.arguments?.getString("fileName")?.let {
+                URLDecoder.decode(it, StandardCharsets.UTF_8.toString())
+            } ?: ""
+            val fileType = backStackEntry.arguments?.getString("fileType") ?: ""
+
+            ResumeViewerScreen(
+                navController = navController,
+                filePath = filePath,
+                fileName = fileName,
+                fileType = fileType
+            )
         }
         composable("jobDetail/{jobId}") { backStackEntry ->
             val jobId = backStackEntry.arguments?.getString("jobId") ?: return@composable
