@@ -13,5 +13,7 @@ data class JobUiState(
     val minSalary: Int? = null,
     val maxSalary: Int? = null,
     val isLoading: Boolean = false,
-    val searchMode: SearchMode = SearchMode.JOB // Add this line
+    val searchMode: SearchMode = SearchMode.JOB,
+    val selectedJob: Job? = null,
+    val errorMessage: String? = null
 )

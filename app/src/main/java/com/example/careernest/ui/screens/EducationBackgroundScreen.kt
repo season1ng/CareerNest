@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.careernest.data.model.Education
+import com.example.careernest.ui.viewmodels.EducationViewModel
 
 @Composable
 fun EducationBackgroundScreen(

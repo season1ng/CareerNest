@@ -27,7 +27,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.example.careernest.ui.CompanyCard
 import com.example.careernest.ui.JobCard
-import com.example.careernest.ui.JobViewModel
+import com.example.careernest.ui.viewmodels.JobViewModel
 
 enum class SearchMode {
     JOB, COMPANY
@@ -40,7 +40,6 @@ fun JobScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     var showFilters by rememberSaveable { mutableStateOf(false) }
-
     // Use ViewModel's searchMode instead of local state
     val currentSearchMode = uiState.searchMode
 

@@ -1,4 +1,4 @@
-package com.example.careernest.ui.screens
+package com.example.careernest.ui.viewmodels
 
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.flow.MutableStateFlow

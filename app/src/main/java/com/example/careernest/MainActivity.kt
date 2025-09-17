@@ -17,15 +17,29 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation.compose.rememberNavController
-import com.example.careernest.LoginPage.LoginScreen
+import com.example.careernest.data.repository.CompanyRepository
+import com.example.careernest.data.repository.FakeCompanyRepository
+import com.example.careernest.data.repository.FakeJobRepository
+import com.example.careernest.data.repository.FirebaseJobRepository
+import com.example.careernest.data.repository.JobRepository
 import com.example.careernest.ui.NavGraph
 import com.example.careernest.ui.theme.CareerNestTheme
 import com.example.careernest.ui.components.BottomNavigationApp
+import com.google.firebase.firestore.FirebaseFirestore
 
 class MainActivity : ComponentActivity() {
+
+    private lateinit var jobRepository: JobRepository
+    private lateinit var companyRepository: CompanyRepository
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
+        val firestoreInstance = FirebaseFirestore.getInstance() // Get the Firestore instance
+        jobRepository = FirebaseJobRepository(firestoreInstance) // Pass it to your FirebaseJobRepository
+        companyRepository = FakeCompanyRepository() // Keep using FakeCompanyRepository for now
+
         setContent {
             CareerNestTheme {
                 val layoutDirection = LocalLayoutDirection.current
@@ -38,12 +52,10 @@ class MainActivity : ComponentActivity() {
                                 .calculateEndPadding(layoutDirection)
                         )
                 ) {
-                    LoginScreen( onLoginSuccess = {
-                        // This is the required parameter.
-                        // For now, we can just print a log message.
-                        println("Login was successful! Would navigate now.")
-                    })
-//                    JobApp()
+                    JobApp(
+                        jobRepository = jobRepository,
+                        companyRepository = companyRepository
+                    )
                 }
             }
         }
@@ -51,10 +63,18 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun JobApp() {
+fun JobApp(
+    // <<--- IMPORTANT CHANGE: JobApp now accepts repositories
+    jobRepository: JobRepository,
+    companyRepository: CompanyRepository
+) {
     val navController = rememberNavController()
     Surface(color = MaterialTheme.colorScheme.background) {
-        BottomNavigationApp(navController = navController)
+        BottomNavigationApp(
+            navController = navController,
+            jobRepository = jobRepository,
+            companyRepository = companyRepository
+        )
     }
 }
 
@@ -63,7 +83,11 @@ fun JobApp() {
 fun JobAppCompactPreview() {
     CareerNestTheme {
         Surface {
-            JobApp()
+            // For preview, you'd typically provide fake implementations
+            JobApp(
+                jobRepository = FakeJobRepository(),       // Use Fake for preview
+                companyRepository = FakeCompanyRepository() // Use Fake for preview
+            )
         }
     }
 }

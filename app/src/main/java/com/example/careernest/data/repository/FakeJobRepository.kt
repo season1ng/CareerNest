@@ -68,4 +68,8 @@ class FakeJobRepository : JobRepository {
     override suspend fun addJob(job: Job) {
         // No-op for fake repo
     }
+
+    override suspend fun getJobById(jobId: String): Job? {
+        return jobList.find { it.id == jobId }
+    }
 }

@@ -1,9 +1,8 @@
-package com.example.careernest.ui.screens
+package com.example.careernest.ui.viewmodels
 
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import com.example.careernest.data.model.User
 
 data class PersonalInfoUiState(
     val firstName: String = "",

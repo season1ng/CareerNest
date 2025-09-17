@@ -1,11 +1,13 @@
-package com.example.careernest.ui
+package com.example.careernest.ui.viewmodels
 
+import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.careernest.data.model.Job
 import com.example.careernest.data.repository.CompanyRepository
 import com.example.careernest.data.repository.JobRepository
+import com.example.careernest.ui.JobUiState
 import com.example.careernest.ui.screens.SearchMode
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -25,25 +27,76 @@ class JobViewModel(
             selectedTypes = savedStateHandle.get<Set<String>>("selected_types") ?: emptySet(),
             remoteOptions = savedStateHandle.get<Set<String>>("remote_options") ?: emptySet(),
             minSalary = savedStateHandle.get<Int>("min_salary"),
-            maxSalary = savedStateHandle.get<Int>("max_salary")
+            maxSalary = savedStateHandle.get<Int>("max_salary"),
+            selectedJob = savedStateHandle.get<Job>("selected_job"),
+            errorMessage = savedStateHandle.get<String>("error_message")
         )
     )
     val uiState: StateFlow<JobUiState> = _uiState.asStateFlow()
 
     init {
-        // Load initial data based on restored state
-        when (_uiState.value.searchMode) {
-            SearchMode.JOB -> {
-                loadInitialJobs()
-                if (_uiState.value.query.isNotEmpty()) {
-                    searchJobs(_uiState.value.query)
+        // More robust initial load logic
+        viewModelScope.launch {
+            // Check if we need to load a specific job detail first (e.g., from deep link)
+            val initialJobId = savedStateHandle.get<String>("jobId")
+            if (initialJobId != null && _uiState.value.selectedJob?.id != initialJobId) {
+                // Only load if ID is provided and not already loaded/restored
+                loadJobDetail(initialJobId)
+            } else if (_uiState.value.selectedJob == null) {
+                // If no specific job requested or not yet loaded, proceed with list loading
+                _uiState.value = _uiState.value.copy(isLoading = true)
+                try {
+                    when (_uiState.value.searchMode) {
+                        SearchMode.JOB -> {
+                            if (_uiState.value.query.isNotBlank() || _uiState.value.selectedTypes.isNotEmpty() ||
+                                _uiState.value.remoteOptions.isNotEmpty() || _uiState.value.minSalary != null || _uiState.value.maxSalary != null) {
+                                searchJobs(_uiState.value.query)
+                            } else {
+                                // Only call loadInitialJobs if no search/filters are active
+                                val jobs = jobRepository.getJobs()
+                                _uiState.value = _uiState.value.copy(jobs = jobs)
+                            }
+                        }
+                        SearchMode.COMPANY -> {
+                            if (_uiState.value.query.isNotBlank()) {
+                                searchCompanies(_uiState.value.query)
+                            } else {
+                                val companies = companyRepository.searchCompanies("") // Load all companies
+                                _uiState.value = _uiState.value.copy(companies = companies)
+                            }
+                        }
+                    }
+                } catch (e: Exception) {
+                    Log.e("JobViewModel", "Error loading initial data", e)
+                    _uiState.value = _uiState.value.copy(errorMessage = "Failed to load initial data.")
+                } finally {
+                    _uiState.value = _uiState.value.copy(isLoading = false)
                 }
             }
-            SearchMode.COMPANY -> {
-                loadInitialCompanies()
-                if (_uiState.value.query.isNotEmpty()) {
-                    searchCompanies(_uiState.value.query)
-                }
+        }
+    }
+
+    fun loadJobDetail(jobId: String) {
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(isLoading = true, selectedJob = null, errorMessage = null)
+            try {
+                val job = jobRepository.getJobById(jobId)
+                _uiState.value = _uiState.value.copy(
+                    selectedJob = job,
+                    isLoading = false,
+                    errorMessage = if (job == null) "Job not found." else null
+                )
+                // Save the fetched job to SavedStateHandle for recreation
+                savedStateHandle["selected_job"] = job
+            } catch (e: Exception) {
+                Log.e("JobViewModel", "Error loading job detail for ID: $jobId", e)
+                _uiState.value = _uiState.value.copy(
+                    isLoading = false,
+                    selectedJob = null,
+                    errorMessage = "Failed to load job details. Please try again."
+                )
+                savedStateHandle["selected_job"] = null
+                savedStateHandle["error_message"] = "Failed to load job details. Please try again."
             }
         }
     }
@@ -232,8 +285,41 @@ class JobViewModel(
         }
     }
 
-    fun getJobById(jobId: String): Job? {
-        return _uiState.value.jobs.find { it.id == jobId }
+    //USED FOR ADD SAMPLE DATA
+    fun addSampleJobsForTesting() {
+        viewModelScope.launch {
+            val sampleJob1 = Job(
+                companyLogo = "microsoft_logo",
+                companyName = "Microsoft",
+                title = "Technical Support Engineer",
+                type = "Full Time",
+                options = "On-site",
+                location = "Menara Shell - KL Sentral",
+                workHours = "9am - 5pm",
+                minSalary = 5000,
+                maxSalary = 6000
+            )
+            val sampleJob2 = Job(
+                companyLogo = "google_logo",
+                companyName = "Google",
+                title = "Android Developer",
+                type = "Full Time",
+                options = "Remote",
+                location = "Singapore",
+                workHours = "9am - 6pm",
+                minSalary = 6000,
+                maxSalary = 8000
+            )
+            try {
+                jobRepository.addJob(sampleJob1)
+                jobRepository.addJob(sampleJob2)
+                Log.d("JobViewModel", "Sample jobs added successfully")
+                // After adding, you might want to refresh the job list
+                loadInitialJobs()
+            } catch (e: Exception) {
+                Log.e("JobViewModel", "Failed to add sample jobs", e)
+            }
+        }
     }
 }
 
