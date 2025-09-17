@@ -1,4 +1,4 @@
-package com.example.careernest.ui.viewmodels
+package com.example.careernest.ui.viewmodels.employee
 
 import androidx.lifecycle.ViewModel
 import com.example.careernest.data.model.Education

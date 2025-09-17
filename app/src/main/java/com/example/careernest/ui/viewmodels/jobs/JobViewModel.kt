@@ -1,4 +1,4 @@
-package com.example.careernest.ui.viewmodels
+package com.example.careernest.ui.viewmodels.jobs
 
 import android.util.Log
 import androidx.lifecycle.SavedStateHandle
@@ -8,7 +8,7 @@ import com.example.careernest.data.model.Job
 import com.example.careernest.data.repository.CompanyRepository
 import com.example.careernest.data.repository.JobRepository
 import com.example.careernest.ui.JobUiState
-import com.example.careernest.ui.screens.SearchMode
+import com.example.careernest.ui.screens.jobs.SearchMode
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -215,10 +215,18 @@ class JobViewModel(
     private fun searchCompanies(query: String) {
         viewModelScope.launch {
             try {
+                _uiState.value = _uiState.value.copy(isLoading = true, errorMessage = null)
                 val companies = companyRepository.searchCompanies(query)
-                _uiState.value = _uiState.value.copy(companies = companies)
+                _uiState.value = _uiState.value.copy(
+                    companies = companies,
+                    isLoading = false
+                )
             } catch (e: Exception) {
-                // Handle error
+                Log.e("JobViewModel", "Error searching companies", e)
+                _uiState.value = _uiState.value.copy(
+                    isLoading = false,
+                    errorMessage = "Failed to search companies. Please try again."
+                )
             }
         }
     }

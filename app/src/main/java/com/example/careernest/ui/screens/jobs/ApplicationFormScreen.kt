@@ -1,4 +1,4 @@
-package com.example.careernest.ui.screens
+package com.example.careernest.ui.screens.jobs
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -26,7 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import com.example.careernest.ui.viewmodels.JobViewModel
+import com.example.careernest.ui.viewmodels.jobs.JobViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

@@ -1,5 +1,5 @@
 // File: com/example/careernest/ui/screens/JobDetailScreen.kt
-package com.example.careernest.ui.screens
+package com.example.careernest.ui.screens.jobs
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -42,7 +42,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
-import com.example.careernest.ui.viewmodels.JobViewModel
+import com.example.careernest.ui.viewmodels.jobs.JobViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

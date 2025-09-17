@@ -1,4 +1,4 @@
-package com.example.careernest.ui.screens
+package com.example.careernest.ui.screens.jobs
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.*
@@ -27,7 +27,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.example.careernest.ui.CompanyCard
 import com.example.careernest.ui.JobCard
-import com.example.careernest.ui.viewmodels.JobViewModel
+import com.example.careernest.ui.viewmodels.jobs.JobViewModel
 
 enum class SearchMode {
     JOB, COMPANY
