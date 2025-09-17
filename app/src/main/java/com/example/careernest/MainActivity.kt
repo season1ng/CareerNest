@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation.compose.rememberNavController
+import com.example.careernest.LoginPage.LoginScreen
 import com.example.careernest.ui.NavGraph
 import com.example.careernest.ui.theme.CareerNestTheme
 import com.example.careernest.ui.components.BottomNavigationApp
@@ -37,7 +38,12 @@ class MainActivity : ComponentActivity() {
                                 .calculateEndPadding(layoutDirection)
                         )
                 ) {
-                    JobApp()
+                    LoginScreen( onLoginSuccess = {
+                        // This is the required parameter.
+                        // For now, we can just print a log message.
+                        println("Login was successful! Would navigate now.")
+                    })
+//                    JobApp()
                 }
             }
         }
