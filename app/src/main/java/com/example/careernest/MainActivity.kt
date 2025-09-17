@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation.compose.rememberNavController
+import com.example.careernest.LoginPage.LoginScreen
 import com.example.careernest.data.repository.CompanyRepository
 import com.example.careernest.data.repository.FakeCompanyRepository
 import com.example.careernest.data.repository.FakeJobRepository
@@ -52,7 +53,11 @@ class MainActivity : ComponentActivity() {
                                 .calculateEndPadding(layoutDirection)
                         )
                 ) {
-                    JobApp(
+                    val navController = rememberNavController()
+
+                    // 2. Call your NavGraph with all the required parameters
+                    NavGraph(
+                        navController = navController,
                         jobRepository = jobRepository,
                         companyRepository = companyRepository
                     )
@@ -68,8 +73,8 @@ fun JobApp(
     jobRepository: JobRepository,
     companyRepository: CompanyRepository
 ) {
-    val navController = rememberNavController()
     Surface(color = MaterialTheme.colorScheme.background) {
+        val navController = rememberNavController()
         BottomNavigationApp(
             navController = navController,
             jobRepository = jobRepository,

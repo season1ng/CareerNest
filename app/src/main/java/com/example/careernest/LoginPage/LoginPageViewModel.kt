@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.navigation.NavController
 import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.auth
@@ -40,6 +41,7 @@ class LoginPageViewModel : ViewModel(){
     }
 
     fun onLoginClicked() {
+        // Are both username and password filled
         if (uiState.username.isBlank() || uiState.password.isBlank()) {
             uiState = uiState.copy(errorMessage = "Email and password cannot be empty.")
             return
@@ -64,6 +66,7 @@ class LoginPageViewModel : ViewModel(){
                             // Login was successful, update the state to trigger navigation.
                             uiState = uiState.copy(isLoading = false, isLoginSuccessful = true)
                             println("Login successful! User: ${auth.currentUser?.email}")
+
                         } else {
                             // --- 6. Handle Failure ---
                             // If sign in fails, display a message to the user.

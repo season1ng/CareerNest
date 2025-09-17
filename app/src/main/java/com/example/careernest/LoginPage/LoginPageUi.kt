@@ -20,6 +20,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavController
+import androidx.navigation.compose.rememberNavController
 import com.example.careernest.R
 
 // Define the colors to match the design for reusability
@@ -28,10 +30,11 @@ val NestLightBackground = Color(0xFFFBFBFB)
 val NestGrey = Color(0xFF7F8C8D)
 val NestDarkGrey = Color(0xFF566573)
 
+
 @Composable
 fun LoginScreen(
     loginPageViewModel: LoginPageViewModel = viewModel(),
-    onLoginSuccess: () -> Unit, // <<< CHANGE 1: Add callback for successful login
+    onLoginSuccess: () -> Unit,
     onCreateAccountClicked: () -> Unit = {},
     onForgotPasswordClicked: () -> Unit = {}
 ) {
@@ -40,7 +43,8 @@ fun LoginScreen(
     if (uiState.isLoginSuccessful) {
         // LaunchedEffect prevents the navigation from being called multiple times
         LaunchedEffect(key1 = Unit) {
-            onLoginSuccess() // Navigate to the next screen
+            // <<< CHANGE 3: Call the hoisted callback instead of navigating directly.
+            onLoginSuccess() // This signals the NavGraph to navigate.
             loginPageViewModel.onLoginHandled() // Reset the login state in the ViewModel
         }
     }
@@ -118,12 +122,17 @@ fun LoginScreen(
                     modifier = Modifier.fillMaxWidth(),
                     isError = uiState.errorMessage != null, // --- CHANGE 3: Show error state
                     colors = TextFieldDefaults.colors(
-                    focusedContainerColor = Color.Transparent,
-                    unfocusedContainerColor = Color.Transparent,
-                    focusedIndicatorColor = NestBlue,
-                    unfocusedIndicatorColor = NestGrey,
-                    focusedLabelColor = NestBlue,
-                    unfocusedLabelColor = NestGrey
+                        // --- NEW LINES START HERE ---
+                        focusedTextColor = Color.Black,    // Color of the text when the user is typing
+                        unfocusedTextColor = Color.Black,  // Color of the text when the field is not focused
+                        // --- NEW LINES END HERE ---
+
+                        focusedContainerColor = Color.Transparent,
+                        unfocusedContainerColor = Color.Transparent,
+                        focusedIndicatorColor = NestBlue,
+                        unfocusedIndicatorColor = NestGrey,
+                        focusedLabelColor = NestBlue,
+                        unfocusedLabelColor = NestGrey
                     )
                 )
 
@@ -137,6 +146,11 @@ fun LoginScreen(
                     modifier = Modifier.fillMaxWidth(),
                     isError = uiState.errorMessage != null, // --- CHANGE 3: Show error state
                     colors = TextFieldDefaults.colors(
+                        // --- NEW LINES START HERE ---
+                        focusedTextColor = Color.Black,    // Color of the text when the user is typing
+                        unfocusedTextColor = Color.Black,  // Color of the text when the field is not focused
+                        // --- NEW LINES END HERE ---
+
                         focusedContainerColor = Color.Transparent,
                         unfocusedContainerColor = Color.Transparent,
                         focusedIndicatorColor = NestBlue,

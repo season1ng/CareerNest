@@ -13,6 +13,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.CreationExtras
+import com.example.careernest.LoginPage.LoginScreen
+import com.example.careernest.LoginPage.SignUpScreen
 import com.example.careernest.data.repository.CompanyRepository
 import com.example.careernest.data.repository.JobRepository
 import com.example.careernest.ui.screens.ApplicationFormScreen
@@ -38,7 +40,7 @@ fun NavGraph(
     val resumeViewModel: ResumeViewModel = viewModel()
     val educationViewModel: EducationViewModel = viewModel()
 
-    NavHost(navController = navController, startDestination = "job") {
+    NavHost(navController = navController, startDestination = "login") {
         composable("job") {
             val viewModel: JobViewModel = viewModel(
                 factory = object : ViewModelProvider.Factory {
@@ -59,6 +61,44 @@ fun NavGraph(
         }
         composable("chat") {
             ChatScreen(navController = navController)
+        }
+        composable("login"){
+            LoginScreen(onLoginSuccess = {
+                // This is the instruction for what to do on success.
+                // We tell the navController to go to the "application" screen.
+                navController.navigate("job") {
+                    // This is the crucial part for a good user experience.
+                    // It removes the login screen from the back stack.
+                    popUpTo("login") {
+                        inclusive = true
+                    }
+                }
+            },
+                onCreateAccountClicked = {
+                    navController.navigate("signup")
+                },
+                onForgotPasswordClicked = {
+                    navController.navigate("forgot_password")
+                })
+        }
+        composable("signup") {
+            SignUpScreen(
+                onSignUpSuccess = {
+                    // This simply navigates BACK to the previous screen (Login)
+                    navController.popBackStack()
+                },
+                onBackToLoginClicked = {
+                    // This behavior remains the same
+                    navController.popBackStack()
+                }
+            )
+        }
+        composable("forgot_password") {
+            ForgotPasswordScreen(
+                onBackClicked = {
+                    navController.popBackStack()
+                }
+            )
         }
         composable("profile") {
             ProfileScreen(navController = navController, userViewModel = userViewModel)
