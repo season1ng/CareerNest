@@ -1,0 +1,46 @@
+package com.example.careernest.ui.screens
+
+import androidx.lifecycle.ViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import com.example.careernest.data.model.User
+
+data class PersonalInfoUiState(
+    val firstName: String = "",
+    val lastName: String = "",
+    val email: String = "",
+    val phoneNumber: String = "",
+    val homeLocation: String = "",
+    val isLoading: Boolean = false,
+    val errorMessage: String? = null
+)
+
+class PersonalInformationViewModel : ViewModel() {
+    private val _uiState = MutableStateFlow(PersonalInfoUiState())
+    val uiState: StateFlow<PersonalInfoUiState> = _uiState
+
+    fun updateFirstName(firstName: String) {
+        _uiState.value = _uiState.value.copy(firstName = firstName)
+    }
+
+    fun updateLastName(lastName: String) {
+        _uiState.value = _uiState.value.copy(lastName = lastName)
+    }
+
+    fun updateEmail(email: String) {
+        _uiState.value = _uiState.value.copy(email = email)
+    }
+
+    fun updatePhoneNumber(phoneNumber: String) {
+        _uiState.value = _uiState.value.copy(phoneNumber = phoneNumber)
+    }
+
+    fun updateHomeLocation(homeLocation: String) {
+        _uiState.value = _uiState.value.copy(homeLocation = homeLocation)
+    }
+
+    fun savePersonalInfo() {
+        // Implement save logic here
+        // You can save to local storage, send to API, etc.
+    }
+}
