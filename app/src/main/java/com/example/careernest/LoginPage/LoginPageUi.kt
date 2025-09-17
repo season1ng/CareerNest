@@ -13,6 +13,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.foundation.verticalScroll // <-- AND IMPORT THIS
+import androidx.compose.foundation.rememberScrollState // <-- IMPORT THIS
+
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
@@ -68,6 +71,7 @@ fun LoginScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
                     .weight(0.8f) // Takes up 80% of the screen height
                     .padding(horizontal = 32.dp),
                 horizontalAlignment = Alignment.CenterHorizontally

@@ -5,17 +5,29 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import com.example.careernest.data.model.User
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.auth
+import com.google.firebase.firestore.firestore // Import firestore
 import com.google.firebase.Firebase
 
 /**
  * Data class to hold the state for the SignUp Screen.
  */
 data class SignUpPageUiState(
-    val username: String = "", // In Firebase, this will be the email
+    // Existing fields
+    val username: String = "", // Email
     val password: String = "",
     val confirmPassword: String = "",
+
+    // --- 1. ADD NEW STATE PROPERTIES FOR THE NEW FIELDS ---
+    val firstName: String = "",
+    val lastName: String = "",
+    val phoneNumber: String = "",
+    val homeLocation: String = "",
+    // ---------------------------------------------------
+
+    // Existing fields
     val userType: String = "Employee",
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
@@ -30,35 +42,49 @@ class SignUpPageViewModel : ViewModel() {
     var uiState by mutableStateOf(SignUpPageUiState())
         private set
 
-    // Get an instance of the Firebase Authentication service
     private val auth: FirebaseAuth = Firebase.auth
+    private val db = Firebase.firestore // Get an instance of the Firestore database
 
-    // --- Event Handlers (No changes here) ---
-
+    // --- EXISTING EVENT HANDLERS ---
     fun onUsernameChange(username: String) {
         uiState = uiState.copy(username = username, errorMessage = null)
     }
-
     fun onPasswordChange(password: String) {
         uiState = uiState.copy(password = password, errorMessage = null)
     }
-
     fun onConfirmPasswordChange(confirmPassword: String) {
         uiState = uiState.copy(confirmPassword = confirmPassword, errorMessage = null)
     }
-
     fun onUserTypeChange(userType: String) {
         uiState = uiState.copy(userType = userType)
     }
 
-    // --- THIS IS THE MODIFIED FUNCTION ---
+    // --- 2. ADD NEW EVENT HANDLERS FOR THE NEW FIELDS ---
+    fun onFirstNameChange(firstName: String) {
+        uiState = uiState.copy(firstName = firstName, errorMessage = null)
+    }
+    fun onLastNameChange(lastName: String) {
+        uiState = uiState.copy(lastName = lastName, errorMessage = null)
+    }
+    fun onPhoneNumberChange(phoneNumber: String) {
+        uiState = uiState.copy(phoneNumber = phoneNumber, errorMessage = null)
+    }
+    fun onHomeLocationChange(homeLocation: String) {
+        uiState = uiState.copy(homeLocation = homeLocation, errorMessage = null)
+    }
+    // ----------------------------------------------------
+
     fun onSignUpClicked() {
-        // --- 1. LOCAL VALIDATION ---
+        // --- VALIDATION (Updated with a check for names) ---
+        if (uiState.firstName.isBlank() || uiState.lastName.isBlank()) {
+            uiState = uiState.copy(errorMessage = "First and last name cannot be empty.")
+            return
+        }
         if (uiState.username.isBlank() || !android.util.Patterns.EMAIL_ADDRESS.matcher(uiState.username).matches()) {
             uiState = uiState.copy(errorMessage = "Please enter a valid email address.")
             return
         }
-        if (uiState.password.length < 6) { // Firebase requires at least 6 characters
+        if (uiState.password.length < 6) {
             uiState = uiState.copy(errorMessage = "Password must be at least 6 characters.")
             return
         }
@@ -67,32 +93,39 @@ class SignUpPageViewModel : ViewModel() {
             return
         }
 
-        // --- 2. START FIREBASE PROCESS ---
-
-        // Set loading state to true to show the progress indicator in the UI
         uiState = uiState.copy(isLoading = true)
 
-        // Use the username as the email for Firebase Auth
         auth.createUserWithEmailAndPassword(uiState.username, uiState.password)
             .addOnCompleteListener { task ->
-                // This listener is called when the Firebase operation is complete
-
                 if (task.isSuccessful) {
-                    // Sign up success
-                    Log.d("SignUpViewModel", "createUserWithEmail:success")
-                    // You could also get the user object: val user = auth.currentUser
+                    val firebaseUser = auth.currentUser
+                    if (firebaseUser != null) {
 
-                    // TODO: Here you could save additional user info (like userType)
-                    // to Firestore or Realtime Database.
+                        // --- 3. UPDATE THE USER OBJECT WITH THE NEW DATA ---
+                        val newUser = User(
+                            id = firebaseUser.uid,
+                            email = uiState.username,
+                            userType = uiState.userType,
+                            firstName = uiState.firstName,
+                            lastName = uiState.lastName,
+                            phoneNumber = uiState.phoneNumber,
+                            homeLocation = uiState.homeLocation
+                        )
+                        // ---------------------------------------------------
 
-                    // Update the UI state to trigger navigation
-                    uiState = uiState.copy(isSignUpSuccessful = true, isLoading = false)
-
+                        db.collection("users").document(firebaseUser.uid)
+                            .set(newUser)
+                            .addOnSuccessListener {
+                                Log.d("SignUpVM", "User profile with all details created.")
+                                uiState = uiState.copy(isSignUpSuccessful = true, isLoading = false)
+                            }
+                            .addOnFailureListener { e ->
+                                Log.w("SignUpVM", "Error creating user profile", e)
+                                uiState = uiState.copy(errorMessage = "Could not save user profile.", isLoading = false)
+                            }
+                    }
                 } else {
-                    // If sign up fails, display a message to the user.
                     Log.w("SignUpViewModel", "createUserWithEmail:failure", task.exception)
-
-                    // Update the UI state with the error message from Firebase
                     uiState = uiState.copy(
                         errorMessage = task.exception?.message ?: "An unknown error occurred.",
                         isLoading = false

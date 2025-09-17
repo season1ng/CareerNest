@@ -4,7 +4,9 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -24,18 +26,15 @@ val NestMutedGrey = Color(0xFFBDC3C7)
 
 @Composable
 fun SignUpScreen(
-    // <<< CHANGE 1: Use the real ViewModel
     signUpViewModel: SignUpPageViewModel = viewModel(),
     onSignUpSuccess: () -> Unit = {},
     onBackToLoginClicked: () -> Unit = {}
 ) {
-    // <<< CHANGE 2: Get the state from the ViewModel
     val uiState = signUpViewModel.uiState
 
     if (uiState.isSignUpSuccessful) {
-        // This effect will run once when isSignUpSuccessful becomes true
         LaunchedEffect(key1 = Unit) {
-            onSignUpSuccess() // Signal to the NavGraph to navigate
+            onSignUpSuccess()
         }
     }
 
@@ -52,10 +51,12 @@ fun SignUpScreen(
                     .weight(0.15f)
                     .background(NestBlue)
             )
+            // Add verticalScroll to handle smaller screens or landscape mode
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(0.85f)
+                    .verticalScroll(rememberScrollState())
                     .padding(horizontal = 32.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
@@ -76,13 +77,12 @@ fun SignUpScreen(
                 )
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // <<< CHANGE 3: Connect fields to the ViewModel's state and events
                 OutlinedTextField(
                     value = uiState.username,
                     onValueChange = { signUpViewModel.onUsernameChange(it) },
                     label = { Text("Email") },
                     modifier = Modifier.fillMaxWidth(),
-                    isError = uiState.errorMessage != null, // Show error state
+                    isError = uiState.errorMessage != null,
                     colors = customTextFieldColors()
                 )
                 Spacer(modifier = Modifier.height(16.dp))
@@ -92,11 +92,11 @@ fun SignUpScreen(
                     label = { Text("Password") },
                     visualTransformation = PasswordVisualTransformation(),
                     modifier = Modifier.fillMaxWidth(),
-                    isError = uiState.errorMessage != null, // Show error state
+                    isError = uiState.errorMessage != null,
                     colors = customTextFieldColors()
                 )
                 Text(
-                    text = "*Password must contain alphabets and numbers.",
+                    text = "*Password must contain 6 or more characters.",
                     color = NestGrey,
                     fontSize = 12.sp,
                     modifier = Modifier
@@ -110,11 +110,52 @@ fun SignUpScreen(
                     label = { Text("Confirm Password") },
                     visualTransformation = PasswordVisualTransformation(),
                     modifier = Modifier.fillMaxWidth(),
-                    isError = uiState.errorMessage != null, // Show error state
+                    isError = uiState.errorMessage != null,
                     colors = customTextFieldColors()
                 )
+                Spacer(modifier = Modifier.height(16.dp))
 
-                // <<< CHANGE 4: Conditionally display the error message from the ViewModel
+                // --- NEW TEXT FIELDS START HERE ---
+                OutlinedTextField(
+                    value = uiState.firstName,
+                    onValueChange = { signUpViewModel.onFirstNameChange(it) },
+                    label = { Text("First Name") },
+                    modifier = Modifier.fillMaxWidth(),
+                    isError = uiState.errorMessage != null,
+                    colors = customTextFieldColors()
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+
+                OutlinedTextField(
+                    value = uiState.lastName,
+                    onValueChange = { signUpViewModel.onLastNameChange(it) },
+                    label = { Text("Last Name") },
+                    modifier = Modifier.fillMaxWidth(),
+                    isError = uiState.errorMessage != null,
+                    colors = customTextFieldColors()
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+
+                OutlinedTextField(
+                    value = uiState.phoneNumber,
+                    onValueChange = { signUpViewModel.onPhoneNumberChange(it) },
+                    label = { Text("Phone Number") },
+                    modifier = Modifier.fillMaxWidth(),
+                    isError = uiState.errorMessage != null,
+                    colors = customTextFieldColors()
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+
+                OutlinedTextField(
+                    value = uiState.homeLocation,
+                    onValueChange = { signUpViewModel.onHomeLocationChange(it) },
+                    label = { Text("Location (e.g., City, State)") },
+                    modifier = Modifier.fillMaxWidth(),
+                    isError = uiState.errorMessage != null,
+                    colors = customTextFieldColors()
+                )
+                // --- NEW TEXT FIELDS END HERE ---
+
                 if (uiState.errorMessage != null) {
                     Text(
                         text = uiState.errorMessage,
@@ -136,9 +177,8 @@ fun SignUpScreen(
                     onTypeSelected = { signUpViewModel.onUserTypeChange(it) },
                     modifier = Modifier.align(Alignment.Start)
                 )
-                Spacer(modifier = Modifier.weight(1f))
+                Spacer(modifier = Modifier.height(32.dp)) // Add some space before the button
 
-                // <<< CHANGE 5: Call the ViewModel's onSignUpClicked function
                 Button(
                     onClick = { signUpViewModel.onSignUpClicked() },
                     enabled = !uiState.isLoading,
@@ -176,7 +216,6 @@ private fun customTextFieldColors(): TextFieldColors {
         unfocusedIndicatorColor = NestMutedGrey,
         focusedLabelColor = NestBlue,
         unfocusedLabelColor = NestGrey,
-        // Make the border red when isError = true
         errorIndicatorColor = MaterialTheme.colorScheme.error
     )
 }
@@ -217,11 +256,10 @@ fun UserTypeToggle(
     }
 }
 
-// <<< CHANGE 4: Added the Preview function
 @Preview(showBackground = true, device = "id:pixel_4")
 @Composable
 fun SignUpScreenPreview() {
     SignUpScreen(
-        onSignUpSuccess = {} // Provide an empty lambda for the preview
+        onSignUpSuccess = {}
     )
 }
