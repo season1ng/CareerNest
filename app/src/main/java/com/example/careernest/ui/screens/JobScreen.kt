@@ -40,7 +40,6 @@ fun JobScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     var showFilters by rememberSaveable { mutableStateOf(false) }
-
     // Use ViewModel's searchMode instead of local state
     val currentSearchMode = uiState.searchMode
 

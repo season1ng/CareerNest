@@ -17,9 +17,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -30,8 +31,9 @@ import com.example.careernest.ui.JobViewModel
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ApplicationFormScreen(navController: NavController, jobId: String, viewModel: JobViewModel) {
-    var answer by remember { mutableStateOf("") }
-    val job = viewModel.getJobById(jobId)
+    var answer by rememberSaveable { mutableStateOf("") }
+    val uiState by viewModel.uiState.collectAsState()
+    val job = uiState.jobs.find { it.id == jobId }
 
     Scaffold(
         topBar = {
