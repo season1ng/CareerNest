@@ -45,9 +45,9 @@ fun JobScreen(
 
     val jobTypes = listOf("Full Time", "Part Time")
     val options = listOf("Remote", "On-site", "Hybrid")
-
     val keyboardController = LocalSoftwareKeyboardController.current
     //viewModel.addSampleJobsForTesting()
+    //viewModel.addSampleCompaniesForTesting()
     Column(
         modifier = Modifier
             .fillMaxSize()

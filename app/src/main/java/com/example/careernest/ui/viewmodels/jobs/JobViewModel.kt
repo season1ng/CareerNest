@@ -4,7 +4,11 @@ import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.careernest.data.model.Application
+import com.example.careernest.data.model.ApplicationStatus
+import com.example.careernest.data.model.Company
 import com.example.careernest.data.model.Job
+import com.example.careernest.data.repository.ApplicationRepository
 import com.example.careernest.data.repository.CompanyRepository
 import com.example.careernest.data.repository.JobRepository
 import com.example.careernest.ui.JobUiState
@@ -13,10 +17,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import java.util.UUID
 
 class JobViewModel(
     private val jobRepository: JobRepository,
     private val companyRepository: CompanyRepository,
+    private val applicationRepository: ApplicationRepository,
     private val savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
@@ -123,11 +129,18 @@ class JobViewModel(
 
     private fun loadInitialCompanies() {
         viewModelScope.launch {
+            // Add this line to tell the UI we are loading
+            _uiState.value = _uiState.value.copy(isLoading = true)
             try {
                 val companies = companyRepository.searchCompanies("")
                 _uiState.value = _uiState.value.copy(companies = companies)
             } catch (e: Exception) {
-                // Handle error
+                // Add better error handling
+                Log.e("JobViewModel", "Error loading initial companies", e)
+                _uiState.value = _uiState.value.copy(errorMessage = "Failed to load companies.")
+            } finally {
+                // Add this line to ensure the loading indicator is hidden when done
+                _uiState.value = _uiState.value.copy(isLoading = false)
             }
         }
     }
@@ -297,6 +310,23 @@ class JobViewModel(
         }
     }
 
+    fun submitApplication(job: Job, userId: String, answer: String) {
+        viewModelScope.launch {
+            try {
+                val application = Application(
+                    id = UUID.randomUUID().toString(),
+                    jobId = job.id,
+                    userId = userId,
+                    applicationAnswer = answer,
+                    status = ApplicationStatus.PENDING
+                )
+                applicationRepository.submitApplication(application)
+            } catch (e: Exception) {
+                // handle error
+            }
+        }
+    }
+
     //USED FOR ADD SAMPLE DATA
     fun addSampleJobsForTesting() {
         viewModelScope.launch {
@@ -330,6 +360,26 @@ class JobViewModel(
                 loadInitialJobs()
             } catch (e: Exception) {
                 Log.e("JobViewModel", "Failed to add sample jobs", e)
+            }
+        }
+    }
+
+    fun addSampleCompaniesForTesting() {
+        viewModelScope.launch {
+            val sampleCompany = Company(
+                id = "1",
+                name = "Microsoft",
+                rating = 4.2,
+                reviewCount = 1205,
+                description = "Technology company focused on software, services, devices and solutions."
+            )
+            try {
+                companyRepository.addCompany(sampleCompany)
+                Log.d("JobViewModel", "Sample companies added successfully")
+                // After adding, you might want to refresh the job list
+                loadInitialJobs()
+            } catch (e: Exception) {
+                Log.e("JobViewModel", "Failed to add sample companies", e)
             }
         }
     }

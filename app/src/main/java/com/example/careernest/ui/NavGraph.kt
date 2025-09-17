@@ -15,6 +15,7 @@ import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.CreationExtras
 import com.example.careernest.data.repository.CompanyRepository
 import com.example.careernest.data.repository.JobRepository
+import com.example.careernest.data.repository.ApplicationRepository
 import com.example.careernest.ui.screens.jobs.ApplicationFormScreen
 import com.example.careernest.ui.screens.jobs.JobDetailScreen
 import com.example.careernest.ui.screens.jobs.JobScreen
@@ -26,6 +27,7 @@ import com.example.careernest.ui.screens.employee.JobPreferencesScreen
 import com.example.careernest.ui.screens.employee.PersonalInformationScreen
 import com.example.careernest.ui.screens.employee.ResumeScreen
 import com.example.careernest.ui.screens.employee.ResumeViewerScreen
+import com.example.careernest.ui.viewmodels.employee.ApplicationViewModel
 import com.example.careernest.ui.viewmodels.employee.EducationViewModel
 import com.example.careernest.ui.viewmodels.employee.JobPreferencesViewModel
 import com.example.careernest.ui.viewmodels.jobs.JobViewModel
@@ -38,7 +40,8 @@ import java.nio.charset.StandardCharsets
 fun NavGraph(
     navController: NavHostController,
     jobRepository: JobRepository,
-    companyRepository: CompanyRepository
+    companyRepository: CompanyRepository,
+    applicationRepository : ApplicationRepository
 ){
     val userViewModel: UserViewModel = viewModel()
     val jobPreferencesViewModel: JobPreferencesViewModel = viewModel()
@@ -57,6 +60,7 @@ fun NavGraph(
                         return JobViewModel(
                             jobRepository = jobRepository,
                             companyRepository = companyRepository,
+                            applicationRepository = applicationRepository,
                             savedStateHandle = savedStateHandle
                         ) as T
                     }
@@ -71,7 +75,44 @@ fun NavGraph(
             ProfileScreen(navController = navController, userViewModel = userViewModel)
         }
         composable("application") {
-            ApplicationScreen(navController = navController)
+            val jobViewModel: JobViewModel = viewModel(
+                factory = object : ViewModelProvider.Factory {
+                    override fun <T : ViewModel> create(
+                        modelClass: Class<T>,
+                        extras: CreationExtras
+                    ): T {
+                        val savedStateHandle = extras.createSavedStateHandle()
+                        return JobViewModel(
+                            jobRepository = jobRepository,
+                            companyRepository = companyRepository,
+                            applicationRepository = applicationRepository,
+                            savedStateHandle = savedStateHandle
+                        ) as T
+                    }
+                }
+            )
+            val applicationViewModel: ApplicationViewModel = viewModel(
+                factory = object : ViewModelProvider.Factory {
+                    override fun <T : ViewModel> create(
+                        modelClass: Class<T>,
+                        extras: CreationExtras
+                    ): T {
+                        // TODO: Replace with the actual logged-in userId (maybe from FirebaseAuth)
+                        val userId = "demo_user_123"
+
+                        return ApplicationViewModel(
+                            jobRepository = jobRepository,
+                            applicationRepository = applicationRepository,
+                            userId = userId
+                        ) as T
+                    }
+                }
+            )
+
+            ApplicationScreen(
+                navController = navController,
+                applicationViewModel = applicationViewModel
+            )
         }
         composable("personal_information") {
             PersonalInformationScreen(navController = navController, userViewModel = userViewModel)
@@ -132,6 +173,7 @@ fun NavGraph(
                         return JobViewModel(
                             jobRepository = jobRepository,
                             companyRepository = companyRepository,
+                            applicationRepository = applicationRepository,
                             savedStateHandle = savedStateHandle
                         ) as T
                     }
@@ -144,9 +186,12 @@ fun NavGraph(
                 viewModel = viewModel
             )
         }
-        composable("applicationForm/{jobId}") { backStackEntry ->
-            val jobId = backStackEntry.arguments?.getString("jobId") ?: return@composable
-
+        composable(
+            "applicationForm/{jobId}",
+            arguments = listOf(navArgument("jobId") { type = NavType.StringType })
+        ) {
+            // Note: The jobId from the route is implicitly handled by the ViewModel's state,
+            // which was set by the JobDetailScreen. We just need to get the shared ViewModel.
             val viewModel: JobViewModel = viewModel(
                 factory = object : ViewModelProvider.Factory {
                     override fun <T : ViewModel> create(
@@ -157,6 +202,7 @@ fun NavGraph(
                         return JobViewModel(
                             jobRepository = jobRepository,
                             companyRepository = companyRepository,
+                            applicationRepository = applicationRepository,
                             savedStateHandle = savedStateHandle
                         ) as T
                     }
@@ -165,7 +211,6 @@ fun NavGraph(
 
             ApplicationFormScreen(
                 navController = navController,
-                jobId = jobId,
                 viewModel = viewModel
             )
         }

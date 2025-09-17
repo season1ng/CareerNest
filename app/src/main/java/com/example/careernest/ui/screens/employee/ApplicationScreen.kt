@@ -19,17 +19,21 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.example.careernest.data.model.ApplicationStatus
-import com.example.careernest.data.model.JobApplication
+import com.example.careernest.data.model.Application
+import com.example.careernest.data.model.Job
 import com.example.careernest.ui.viewmodels.employee.ApplicationViewModel
+import com.example.careernest.ui.viewmodels.jobs.JobViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ApplicationScreen(
     navController: NavController,
-    applicationViewModel: ApplicationViewModel = viewModel()
+    applicationViewModel: ApplicationViewModel = viewModel(),
 ) {
     val selectedTabIndex by applicationViewModel.selectedTabIndex.collectAsState()
     val applications by applicationViewModel.filteredApplications.collectAsState()
+    val jobsMap by applicationViewModel.jobsForApplications.collectAsState()
+
     val tabTitles = listOf("Pending", "Successful", "Cancelled")
 
     Scaffold(
@@ -79,7 +83,10 @@ fun ApplicationScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 items(applications) { application ->
-                    ApplicationItem(application = application)
+                    val job = jobsMap[application.jobId]
+                    if (job != null) {
+                        ApplicationItem(application = application, job = job)
+                    }
                 }
             }
         }
@@ -87,7 +94,7 @@ fun ApplicationScreen(
 }
 
 @Composable
-fun ApplicationItem(application: JobApplication) {
+fun ApplicationItem(application: Application, job: Job) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
@@ -95,7 +102,6 @@ fun ApplicationItem(application: JobApplication) {
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column {
-            // Placeholder for an image
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -103,55 +109,33 @@ fun ApplicationItem(application: JobApplication) {
                     .background(Color.LightGray.copy(alpha = 0.4f))
             )
 
-            // Job Details
             Column(modifier = Modifier.padding(16.dp)) {
                 Text(
-                    text = "${application.jobName} · ${application.jobType}",
+                    text = "${job.title} · ${job.type}",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold
                 )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(text = application.location, fontSize = 14.sp, color = Color.Gray)
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(text = application.timeRange, fontSize = 14.sp, color = Color.Gray)
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(Modifier.height(4.dp))
+                Text(text = job.location, fontSize = 14.sp, color = Color.Gray)
+                Spacer(Modifier.height(4.dp))
+                Text(text = job.workHours.toString() + " hours", fontSize = 14.sp, color = Color.Gray)
+                Spacer(Modifier.height(8.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        text = application.salaryRange,
+                        text = "${job.minSalary} - ${job.maxSalary}",
                         fontSize = 16.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = Color(0xFF2E3B82)
                     )
 
-                    // Conditional status display
                     when (application.status) {
-                        ApplicationStatus.PENDING -> {
-                            Text(
-                                text = "Pending",
-                                color = Color.Gray,
-                                fontWeight = FontWeight.Medium
-                            )
-                        }
-                        ApplicationStatus.SUCCESSFUL -> {
-                            Button(
-                                onClick = { /* TODO: Handle Write a review */ },
-                                shape = RoundedCornerShape(8.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2E3B82))
-                            ) {
-                                Text("Write a review")
-                            }
-                        }
-                        ApplicationStatus.CANCELLED -> {
-                            Text(
-                                text = "Cancelled",
-                                color = Color.Red,
-                                fontWeight = FontWeight.Medium
-                            )
-                        }
+                        ApplicationStatus.PENDING -> Text("Pending", color = Color.Gray)
+                        ApplicationStatus.SUCCESSFUL -> Button(onClick = { /* review */ }) { Text("Write a review") }
+                        ApplicationStatus.CANCELLED -> Text("Cancelled", color = Color.Red)
                     }
                 }
             }

@@ -22,6 +22,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.currentBackStackEntryAsState
+import com.example.careernest.data.repository.ApplicationRepository
 import com.example.careernest.data.repository.CompanyRepository
 import com.example.careernest.data.repository.JobRepository
 import com.example.careernest.ui.NavGraph
@@ -36,7 +37,8 @@ data class BottomNavItem(
 fun BottomNavigationApp(
     navController: NavHostController,
     jobRepository: JobRepository,
-    companyRepository: CompanyRepository
+    companyRepository: CompanyRepository,
+    applicationRepository: ApplicationRepository
 ) {
     val items = listOf(
         BottomNavItem("job", Icons.Default.Work, "Jobs"),
@@ -105,7 +107,8 @@ fun BottomNavigationApp(
             NavGraph(
                 navController = navController,
                 jobRepository = jobRepository,       // <<--- PASS REPOSITORIES TO NAVGRAPH
-                companyRepository = companyRepository // <<--- PASS REPOSITORIES TO NAVGRAPH
+                companyRepository = companyRepository, // <<--- PASS REPOSITORIES TO NAVGRAPH
+                applicationRepository = applicationRepository
             )
         }
     }

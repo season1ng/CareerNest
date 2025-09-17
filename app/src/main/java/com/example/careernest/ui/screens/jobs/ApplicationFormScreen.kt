@@ -30,10 +30,10 @@ import com.example.careernest.ui.viewmodels.jobs.JobViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ApplicationFormScreen(navController: NavController, jobId: String, viewModel: JobViewModel) {
+fun ApplicationFormScreen(navController: NavController, viewModel: JobViewModel) {
     var answer by rememberSaveable { mutableStateOf("") }
     val uiState by viewModel.uiState.collectAsState()
-    val job = uiState.jobs.find { it.id == jobId }
+    val job = uiState.selectedJob
 
     Scaffold(
         topBar = {
@@ -50,8 +50,12 @@ fun ApplicationFormScreen(navController: NavController, jobId: String, viewModel
             Surface(shadowElevation = 4.dp) {
                 Button(
                     onClick = {
-                        // save/submit the application
-                        println("Submitted for ${job?.title}: $answer")
+                        viewModel.submitApplication(
+                            userId = "demo_user_123", // currentUserId from auth
+                            job = job!!,
+                            answer = answer
+                        )
+                        println("Submitted for ${job.title}: $answer")
                         navController.navigateUp() // go back after submit
                     },
                     modifier = Modifier

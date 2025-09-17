@@ -1,5 +1,6 @@
 package com.example.careernest.data.repository
 
+import android.util.Log
 import com.example.careernest.data.model.Company
 import com.example.careernest.data.model.Review
 
@@ -8,21 +9,21 @@ class FakeCompanyRepository : CompanyRepository {
         Company(
             id = "1",
             name = "Microsoft",
-            rating = 4.2f,
+            rating = 4.2,
             reviewCount = 1205,
             description = "Technology company focused on software, services, devices and solutions."
         ),
         Company(
             id = "2",
             name = "Google",
-            rating = 4.4f,
+            rating = 4.4,
             reviewCount = 2341,
             description = "Multinational technology company specializing in internet-related services."
         ),
         Company(
             id = "3",
             name = "Apple",
-            rating = 4.0f,
+            rating = 4.0,
             reviewCount = 892,
             description = "Technology company that designs and manufactures consumer electronics."
         )
@@ -45,5 +46,9 @@ class FakeCompanyRepository : CompanyRepository {
     override suspend fun getCompanyReviews(companyId: String): List<Review> {
         // Return sample reviews
         return emptyList()
+    }
+
+    override suspend fun addCompany(company: Company) {
+        // No-op for fake repo
     }
 }
