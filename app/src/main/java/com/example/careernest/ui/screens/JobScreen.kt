@@ -27,7 +27,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.example.careernest.ui.CompanyCard
 import com.example.careernest.ui.JobCard
-import com.example.careernest.ui.JobViewModel
+import com.example.careernest.ui.viewmodels.JobViewModel
 
 enum class SearchMode {
     JOB, COMPANY

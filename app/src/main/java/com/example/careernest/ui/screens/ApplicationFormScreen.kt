@@ -26,7 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import com.example.careernest.ui.JobViewModel
+import com.example.careernest.ui.viewmodels.JobViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

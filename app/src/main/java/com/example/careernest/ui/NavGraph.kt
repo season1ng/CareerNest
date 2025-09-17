@@ -19,6 +19,11 @@ import com.example.careernest.ui.screens.ApplicationFormScreen
 import com.example.careernest.ui.screens.JobDetailScreen
 import com.example.careernest.ui.screens.JobScreen
 import com.example.careernest.ui.screens.*
+import com.example.careernest.ui.viewmodels.EducationViewModel
+import com.example.careernest.ui.viewmodels.JobPreferencesViewModel
+import com.example.careernest.ui.viewmodels.JobViewModel
+import com.example.careernest.ui.viewmodels.ResumeViewModel
+import com.example.careernest.ui.viewmodels.UserViewModel
 import java.net.URLDecoder
 import java.nio.charset.StandardCharsets
 

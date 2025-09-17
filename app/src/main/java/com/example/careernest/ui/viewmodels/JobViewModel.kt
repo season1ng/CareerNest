@@ -1,4 +1,4 @@
-package com.example.careernest.ui
+package com.example.careernest.ui.viewmodels
 
 import android.util.Log
 import androidx.lifecycle.SavedStateHandle
@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.careernest.data.model.Job
 import com.example.careernest.data.repository.CompanyRepository
 import com.example.careernest.data.repository.JobRepository
+import com.example.careernest.ui.JobUiState
 import com.example.careernest.ui.screens.SearchMode
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

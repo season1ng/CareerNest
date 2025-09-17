@@ -32,7 +32,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
-import com.example.careernest.ui.JobViewModel
+import com.example.careernest.ui.viewmodels.JobViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
