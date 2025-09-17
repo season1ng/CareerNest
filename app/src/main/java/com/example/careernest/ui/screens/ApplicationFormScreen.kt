@@ -56,7 +56,7 @@ fun ApplicationFormScreen(navController: NavController, jobId: String, viewModel
                     },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(16.dp)
+                        .padding(top = 16.dp, bottom = 116.dp, start = 16.dp, end = 16.dp)
                 ) {
                     Text("Submit Application")
                 }

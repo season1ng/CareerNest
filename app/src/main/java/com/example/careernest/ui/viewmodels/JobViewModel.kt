@@ -111,7 +111,11 @@ class JobViewModel(
                     isLoading = false
                 )
             } catch (e: Exception) {
-                _uiState.value = _uiState.value.copy(isLoading = false)
+                Log.e("JobViewModel", "Error loading initial jobs", e)
+                _uiState.value = _uiState.value.copy(
+                    isLoading = false,
+                    errorMessage = "Failed to load jobs."
+                )
                 // Handle error - you might want to add error state
             }
         }
@@ -295,7 +299,7 @@ class JobViewModel(
                 type = "Full Time",
                 options = "On-site",
                 location = "Menara Shell - KL Sentral",
-                workHours = "9am - 5pm",
+                workHours = 8,
                 minSalary = 5000,
                 maxSalary = 6000
             )
@@ -306,7 +310,7 @@ class JobViewModel(
                 type = "Full Time",
                 options = "Remote",
                 location = "Singapore",
-                workHours = "9am - 6pm",
+                workHours = 8,
                 minSalary = 6000,
                 maxSalary = 8000
             )

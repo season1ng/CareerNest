@@ -47,7 +47,7 @@ fun JobScreen(
     val options = listOf("Remote", "On-site", "Hybrid")
 
     val keyboardController = LocalSoftwareKeyboardController.current
-
+    //viewModel.addSampleJobsForTesting()
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -249,37 +249,92 @@ fun JobScreen(
                 }
             }
 
-            // Debug info - remove this later
-            item {
-                Text(
-                    "Debug: Mode=${currentSearchMode}, Jobs=${uiState.jobs.size}, Companies=${uiState.companies.size}",
-                    fontSize = 10.sp,
-                    color = Color.Gray
-                )
-                Spacer(Modifier.height(8.dp))
-            }
-
-            if (currentSearchMode == SearchMode.COMPANY) {
-                // Display companies
-                items(uiState.companies) { company ->
-                    CompanyCard(
-                        company = company,
-                        onViewClick = {
-                            // Navigate to company details
+            // Loading indicator
+            if (uiState.isLoading) {
+                item {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(32.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(16.dp)
+                        ) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(48.dp),
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            Text(
+                                text = if (currentSearchMode == SearchMode.JOB)
+                                    "Loading jobs..."
+                                else
+                                    "Loading companies...",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
-                    )
-                    Spacer(Modifier.height(20.dp))
+                    }
                 }
             } else {
-                // Display jobs
-                items(uiState.jobs) { job ->
-                    JobCard(
-                        job = job,
-                        onApplyClick = {
-                            navController.navigate("jobDetail/${job.id}")
+                // Show content only when not loading
+                if (currentSearchMode == SearchMode.COMPANY) {
+                    // Display companies
+                    if (uiState.companies.isEmpty()) {
+                        item {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(32.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    "No companies found",
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
                         }
-                    )
-                    Spacer(Modifier.height(20.dp))
+                    } else {
+                        items(uiState.companies) { company ->
+                            CompanyCard(
+                                company = company,
+                                onViewClick = {
+                                    // Navigate to company details
+                                }
+                            )
+                            Spacer(Modifier.height(20.dp))
+                        }
+                    }
+                } else {
+                    // Display jobs
+                    if (uiState.jobs.isEmpty()) {
+                        item {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(32.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    "No jobs found",
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                    } else {
+                        items(uiState.jobs) { job ->
+                            JobCard(
+                                job = job,
+                                onApplyClick = {
+                                    navController.navigate("jobDetail/${job.id}")
+                                }
+                            )
+                            Spacer(Modifier.height(20.dp))
+                        }
+                    }
                 }
             }
         }

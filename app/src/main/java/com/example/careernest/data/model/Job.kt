@@ -28,7 +28,7 @@ data class Job(
     @PropertyName("type") val type: String = "",          // "Full Time" / "Part Time"
     @PropertyName("options") val options: String = "",       // "Remote" / "On-site" / "Hybrid"
     @PropertyName("location") val location: String = "",
-    @PropertyName("workHours") val workHours: String = "",
+    @PropertyName("workHours") val workHours: Int = 0,
     @PropertyName("minSalary") val minSalary: Int = 0,
     @PropertyName("maxSalary") val maxSalary: Int = 0,
     @PropertyName("description") val description: String = "",
