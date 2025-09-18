@@ -53,15 +53,15 @@ fun JobCard(job: Job, onApplyClick: () -> Unit) {
                 modifier = Modifier
                     .weight(0.5f)
                     .fillMaxWidth()
+                    .background(MaterialTheme.colorScheme.primary)
                     .padding(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center
+                horizontalArrangement = Arrangement.Center,
             ) {
                 // Placeholder Logo
                 Box(
                     modifier = Modifier
-                        .size(65.dp)
-                        .background(Color.White),
+                        .size(65.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     AsyncImage(
@@ -76,7 +76,8 @@ fun JobCard(job: Job, onApplyClick: () -> Unit) {
                 Text(
                     text = job.companyName,
                     fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onPrimary
                 )
             }
 

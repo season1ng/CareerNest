@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import coil.compose.AsyncImage
 import com.example.careernest.data.model.ApplicationStatus
 import com.example.careernest.data.model.Application
 import com.example.careernest.data.model.Job
@@ -101,13 +102,17 @@ fun ApplicationItem(application: Application, job: Job) {
             .fillMaxWidth()
             .height(250.dp), // fixed height so halves look balanced
         shape = MaterialTheme.shapes.medium,
-        elevation = CardDefaults.cardElevation(4.dp)
+        elevation = CardDefaults.cardElevation(4.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface
+        )
     ) {
         Column {
             Row(
                 modifier = Modifier
                     .weight(0.5f)
                     .fillMaxWidth()
+                    .background(MaterialTheme.colorScheme.primary)
                     .padding(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center
@@ -115,11 +120,14 @@ fun ApplicationItem(application: Application, job: Job) {
                 // Placeholder Logo
                 Box(
                     modifier = Modifier
-                        .size(48.dp)
-                        .background(Color.White),
+                        .size(65.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text("M") // Example logo text
+                    AsyncImage(
+                        model = job.companyLogo,
+                        contentDescription = "Company Logo",
+                        modifier = Modifier.size(65.dp) // shrink image inside the box
+                    )
                 }
 
                 Spacer(modifier = Modifier.width(12.dp))
@@ -127,7 +135,8 @@ fun ApplicationItem(application: Application, job: Job) {
                 Text(
                     text = job.companyName,
                     fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onPrimary
                 )
             }
 
