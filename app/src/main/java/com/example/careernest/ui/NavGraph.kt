@@ -7,18 +7,37 @@ import androidx.navigation.compose.composable
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.careernest.data.repository.FakeCompanyRepository
-import com.example.careernest.data.repository.FakeJobRepository
+import com.example.careernest.ui.screens.ChatScreen
+import com.example.careernest.ui.screens.ProfileScreen
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.CreationExtras
+import com.example.careernest.data.repository.CompanyRepository
+import com.example.careernest.data.repository.JobRepository
+import com.example.careernest.ui.screens.ApplicationFormScreen
+import com.example.careernest.ui.screens.JobDetailScreen
+import com.example.careernest.ui.screens.JobScreen
 import com.example.careernest.ui.screens.*
+import com.example.careernest.ui.viewmodels.EducationViewModel
+import com.example.careernest.ui.viewmodels.JobPreferencesViewModel
+import com.example.careernest.ui.viewmodels.JobViewModel
+import com.example.careernest.ui.viewmodels.ResumeViewModel
+import com.example.careernest.ui.viewmodels.UserViewModel
 import java.net.URLDecoder
 import java.nio.charset.StandardCharsets
 import androidx.compose.ui.platform.LocalContext
 
 @Composable
+//fun NavGraph(
+//    navController: NavHostController,
+//    jobRepository: JobRepository,
+//    companyRepository: CompanyRepository
+//){
+//    val userViewModel: UserViewModel = viewModel()
+//    val jobPreferencesViewModel: JobPreferencesViewModel = viewModel()
+//    val resumeViewModel: ResumeViewModel = viewModel()
+//    val educationViewModel: EducationViewModel = viewModel()
 fun NavGraph(navController: NavHostController) {
 
 
@@ -45,18 +64,14 @@ fun NavGraph(navController: NavHostController) {
                     ): T {
                         val savedStateHandle = extras.createSavedStateHandle()
                         return JobViewModel(
-                            jobRepository = FakeJobRepository(),
-                            companyRepository = FakeCompanyRepository(),
+                            jobRepository = jobRepository,
+                            companyRepository = companyRepository,
                             savedStateHandle = savedStateHandle
                         ) as T
                     }
                 }
             )
             JobScreen(navController = navController, viewModel = viewModel)
-//             val jobViewModel = remember {
-//                 JobViewModel(FakeJobRepository())
-//             }
-//             JobScreen(navController = navController, viewModel = jobViewModel)
         }
         composable("chat") {
             ChatScreen(navController = navController)
@@ -125,8 +140,8 @@ fun NavGraph(navController: NavHostController) {
                     ): T {
                         val savedStateHandle = extras.createSavedStateHandle()
                         return JobViewModel(
-                            jobRepository = FakeJobRepository(),
-                            companyRepository = FakeCompanyRepository(),
+                            jobRepository = jobRepository,
+                            companyRepository = companyRepository,
                             savedStateHandle = savedStateHandle
                         ) as T
                     }
@@ -150,8 +165,8 @@ fun NavGraph(navController: NavHostController) {
                     ): T {
                         val savedStateHandle = extras.createSavedStateHandle()
                         return JobViewModel(
-                            jobRepository = FakeJobRepository(),
-                            companyRepository = FakeCompanyRepository(),
+                            jobRepository = jobRepository,
+                            companyRepository = companyRepository,
                             savedStateHandle = savedStateHandle
                         ) as T
                     }
