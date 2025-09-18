@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.careernest.auth.AuthManager
 import com.example.careernest.data.model.User
-import com.example.careernest.data.repository.FirebaseUserRepository
 import com.example.careernest.data.repository.UserRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -30,7 +29,6 @@ class UserViewModel(
     val errorMessage: StateFlow<String?> = _errorMessage.asStateFlow()
 
     private val _formState = MutableStateFlow(FormState())
-    val formState: StateFlow<FormState> = _formState.asStateFlow()
 
     init {
         viewModelScope.launch {
