@@ -1,4 +1,3 @@
-// File: com/example/careernest/ui/screens/JobDetailScreen.kt
 package com.example.careernest.ui.screens.jobs
 
 import androidx.compose.foundation.layout.Arrangement
@@ -9,6 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -16,6 +16,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.AttachMoney
+import androidx.compose.material.icons.filled.Chat
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Work
@@ -35,6 +36,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.font.FontStyle
@@ -82,11 +84,30 @@ fun JobDetailScreen(
                     enabled = isApplyButtonEnabled,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(16.dp) ) {
+                        .padding(16.dp)
+                        .navigationBarsPadding()
+                ) {
                     Text("Apply Now")
                 }
             }
-        }
+        },
+        floatingActionButton = {
+            androidx.compose.material3.FloatingActionButton(
+                onClick = {
+                    // Navigate to chat screen
+                    //navController.navigate("chat/${jobId}") + employeeid and employerid
+                },
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.surface
+
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Chat, // replace with a chat/message icon
+                    contentDescription = "Chat"
+                )
+            }
+        },
+        floatingActionButtonPosition = androidx.compose.material3.FabPosition.End
     ) { innerPadding ->
         Box(
             modifier = Modifier
