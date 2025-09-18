@@ -82,7 +82,7 @@ fun JobDetailScreen(
                     enabled = isApplyButtonEnabled,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = 16.dp, bottom = 116.dp, start = 16.dp, end = 16.dp) ) {
+                        .padding(16.dp) ) {
                     Text("Apply Now")
                 }
             }

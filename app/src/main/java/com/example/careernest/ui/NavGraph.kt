@@ -2,6 +2,7 @@ package com.example.careernest.ui
 
 import android.util.Log
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -17,6 +18,7 @@ import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.CreationExtras
 import com.example.careernest.LoginPage.LoginScreen
 import com.example.careernest.LoginPage.SignUpScreen
+import com.example.careernest.auth.AuthManager
 import com.example.careernest.chatmodule.ChatScreen
 import com.example.careernest.chatmodule.ChatViewModel
 import com.example.careernest.chatmodule.ChatsScreen
@@ -51,6 +53,8 @@ fun NavGraph(
     companyRepository: CompanyRepository,
     applicationRepository : ApplicationRepository
 ){
+    val authManager = remember { AuthManager() }
+    val currentUserId = authManager.getCurrentUserId() ?: authManager.getMockUserId()
     val userViewModel: UserViewModel = viewModel()
     val jobPreferencesViewModel: JobPreferencesViewModel = viewModel()
     val resumeViewModel: ResumeViewModel = viewModel()
@@ -189,7 +193,7 @@ fun NavGraph(
                         extras: CreationExtras
                     ): T {
                         // TODO: Replace with the actual logged-in userId (maybe from FirebaseAuth)
-                        val userId = "demo_user_123"
+                        val userId = currentUserId
 
                         return ApplicationViewModel(
                             jobRepository = jobRepository,
@@ -302,7 +306,8 @@ fun NavGraph(
 
             ApplicationFormScreen(
                 navController = navController,
-                viewModel = viewModel
+                viewModel = viewModel,
+                currentUserId = currentUserId
             )
         }
 

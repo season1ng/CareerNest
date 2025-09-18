@@ -61,7 +61,7 @@ class MainActivity : ComponentActivity() {
                         )
                 ) {
                     val navController = rememberNavController()
-                    NavGraph(
+                    BottomNavigationApp(
                         navController = navController,
                         jobRepository = jobRepository,
                         companyRepository = companyRepository,

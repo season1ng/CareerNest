@@ -46,70 +46,108 @@ fun BottomNavigationApp(
         BottomNavItem("profile", Icons.Default.AccountCircle, "Profile")
     )
 
-    Scaffold(
-        bottomBar = {
-            NavigationBar(
-                containerColor = Color(0xFF2E3B82), // Navy blue color like in the image
-                contentColor = Color.White
-            ) {
-                val navBackStackEntry by navController.currentBackStackEntryAsState()
-                val currentDestination = navBackStackEntry?.destination
+    // Get current route to determine if we should show navigation bar
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = navBackStackEntry?.destination?.route
+    val routesWithoutNavBar = listOf(
+        "login",
+        "signup",
+        "forgot_password",
+        "employer_dashboard", // Add any employer-specific routes here
+        // Add other routes that shouldn't show nav bar (like detailed screens)
+        "jobDetail/{jobId}",
+        "applicationForm/{jobId}",
+        "resume_viewer/{filePath}/{fileName}/{fileType}"
+    )
 
-                items.forEach { item ->
-                    NavigationBarItem(
-                        icon = {
-                            Icon(
-                                imageVector = item.icon,
-                                contentDescription = item.label,
-                                tint = if (currentDestination?.hierarchy?.any { it.route == item.route } == true) {
-                                    Color.White
-                                } else {
-                                    Color.Gray
-                                }
-                            )
-                        },
-                        label = {
-                            Text(
-                                text = item.label,
-                                color = if (currentDestination?.hierarchy?.any { it.route == item.route } == true) {
-                                    Color.White
-                                } else {
-                                    Color.Gray
-                                }
-                            )
-                        },
-                        selected = currentDestination?.hierarchy?.any { it.route == item.route } == true,
-                        onClick = {
-                            navController.navigate(item.route) {
-                                popUpTo(navController.graph.findStartDestination().id) {
-                                    saveState = true
-                                }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
-                        },
-                        colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = Color.White,
-                            unselectedIconColor = Color.Gray,
-                            selectedTextColor = Color.White,
-                            unselectedTextColor = Color.Gray,
-                            indicatorColor = Color.Transparent
-                        )
-                    )
-                }
+    val shouldShowNavBar = routesWithoutNavBar.none { route ->
+        // Handle routes with parameters by checking if current route starts with base route
+        when {
+            route.contains("{") -> {
+                val baseRoute = route.substringBefore("{")
+                currentRoute?.startsWith(baseRoute) == true
             }
+
+            else -> currentRoute == route
         }
-    ) { innerPadding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-        ) {
+    }
+
+    if (!shouldShowNavBar) {
+        // Don't show navigation bar for these screens
+        Box(modifier = Modifier.fillMaxSize()) {
             NavGraph(
                 navController = navController,
-                jobRepository = jobRepository,       // <<--- PASS REPOSITORIES TO NAVGRAPH
-                companyRepository = companyRepository, // <<--- PASS REPOSITORIES TO NAVGRAPH
+                jobRepository = jobRepository,
+                companyRepository = companyRepository,
                 applicationRepository = applicationRepository
             )
+        }
+    } else {
+        Scaffold(
+            bottomBar = {
+                NavigationBar(
+                    containerColor = Color(0xFF2E3B82), // Navy blue color like in the image
+                    contentColor = Color.White
+                ) {
+                    val navBackStackEntry by navController.currentBackStackEntryAsState()
+                    val currentDestination = navBackStackEntry?.destination
+
+                    items.forEach { item ->
+                        NavigationBarItem(
+                            icon = {
+                                Icon(
+                                    imageVector = item.icon,
+                                    contentDescription = item.label,
+                                    tint = if (currentDestination?.hierarchy?.any { it.route == item.route } == true) {
+                                        Color.White
+                                    } else {
+                                        Color.Gray
+                                    }
+                                )
+                            },
+                            label = {
+                                Text(
+                                    text = item.label,
+                                    color = if (currentDestination?.hierarchy?.any { it.route == item.route } == true) {
+                                        Color.White
+                                    } else {
+                                        Color.Gray
+                                    }
+                                )
+                            },
+                            selected = currentDestination?.hierarchy?.any { it.route == item.route } == true,
+                            onClick = {
+                                navController.navigate(item.route) {
+                                    popUpTo(navController.graph.findStartDestination().id) {
+                                        saveState = true
+                                    }
+                                    launchSingleTop = true
+                                    restoreState = true
+                                }
+                            },
+                            colors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = Color.White,
+                                unselectedIconColor = Color.Gray,
+                                selectedTextColor = Color.White,
+                                unselectedTextColor = Color.Gray,
+                                indicatorColor = Color.Transparent
+                            )
+                        )
+                    }
+                }
+            }
+        ) { innerPadding ->
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+            ) {
+                NavGraph(
+                    navController = navController,
+                    jobRepository = jobRepository,       // <<--- PASS REPOSITORIES TO NAVGRAPH
+                    companyRepository = companyRepository, // <<--- PASS REPOSITORIES TO NAVGRAPH
+                    applicationRepository = applicationRepository
+                )
+            }
         }
     }
 }

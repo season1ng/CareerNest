@@ -96,18 +96,42 @@ fun ApplicationScreen(
 @Composable
 fun ApplicationItem(application: Application, job: Job) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        modifier = Modifier
+            .padding(8.dp)
+            .fillMaxWidth()
+            .height(250.dp), // fixed height so halves look balanced
+        shape = MaterialTheme.shapes.medium,
+        elevation = CardDefaults.cardElevation(4.dp)
     ) {
         Column {
-            Box(
+            Row(
                 modifier = Modifier
+                    .weight(0.5f)
                     .fillMaxWidth()
-                    .height(100.dp)
-                    .background(Color.LightGray.copy(alpha = 0.4f))
-            )
+                    .padding(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center
+            ) {
+                // Placeholder Logo
+                Box(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .background(Color.White),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("M") // Example logo text
+                }
+
+                Spacer(modifier = Modifier.width(12.dp))
+
+                Text(
+                    text = job.companyName,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+
+            Divider()
 
             Column(modifier = Modifier.padding(16.dp)) {
                 Text(

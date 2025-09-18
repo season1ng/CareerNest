@@ -20,17 +20,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.example.careernest.auth.AuthManager
 import com.example.careernest.ui.viewmodels.jobs.JobViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ApplicationFormScreen(navController: NavController, viewModel: JobViewModel) {
+fun ApplicationFormScreen(navController: NavController, viewModel: JobViewModel, currentUserId: String) {
     var answer by rememberSaveable { mutableStateOf("") }
     val uiState by viewModel.uiState.collectAsState()
     val job = uiState.selectedJob
@@ -51,7 +53,7 @@ fun ApplicationFormScreen(navController: NavController, viewModel: JobViewModel)
                 Button(
                     onClick = {
                         viewModel.submitApplication(
-                            userId = "demo_user_123", // currentUserId from auth
+                            userId = currentUserId, // currentUserId from auth
                             job = job!!,
                             answer = answer
                         )
@@ -60,7 +62,7 @@ fun ApplicationFormScreen(navController: NavController, viewModel: JobViewModel)
                     },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = 16.dp, bottom = 116.dp, start = 16.dp, end = 16.dp)
+                        .padding(16.dp)
                 ) {
                     Text("Submit Application")
                 }
