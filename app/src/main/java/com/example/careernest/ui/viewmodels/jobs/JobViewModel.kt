@@ -131,6 +131,43 @@ class JobViewModel(
         }
     }
 
+    fun loadCompanyById(companyId: String) {
+        viewModelScope.launch {
+            try {
+                _uiState.value = _uiState.value.copy(isLoading = true)
+                val company = companyRepository.getCompanyById(companyId)
+                val currentCompanies = _uiState.value.companies.toMutableList()
+
+                // Add company if not already in list
+                if (currentCompanies.none { it.id == companyId }) {
+                    if (company != null) {
+                        currentCompanies.add(company)
+                    }
+                }
+
+                _uiState.value = _uiState.value.copy(
+                    companies = currentCompanies,
+                    isLoading = false
+                )
+            } catch (e: Exception) {
+                _uiState.value = _uiState.value.copy(isLoading = false)
+                Log.e("JobViewModel", "Error loading company", e)
+            }
+        }
+    }
+
+    fun loadJobsByCompany(companyId: String) {
+        viewModelScope.launch {
+            try {
+                val allJobs = jobRepository.getJobs()
+                val companyJobs = allJobs.filter { it.companyId == companyId }
+                _uiState.value = _uiState.value.copy(jobs = companyJobs)
+            } catch (e: Exception) {
+                Log.e("JobViewModel", "Error loading company jobs", e)
+            }
+        }
+    }
+
     private fun loadInitialCompanies() {
         viewModelScope.launch {
             // Add this line to tell the UI we are loading
@@ -330,6 +367,10 @@ class JobViewModel(
                 // handle error
             }
         }
+    }
+
+    fun selectJob(job: Job) {
+        _uiState.value = _uiState.value.copy(selectedJob = job)
     }
 
     //USED FOR ADD SAMPLE DATA

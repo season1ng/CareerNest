@@ -10,5 +10,7 @@ data class Company(
     val rating: Double = 0.0,
     val reviewCount: Int = 0,
     val description: String = "",
-    val logoUrl: String = ""
+    val logoUrl: String = "",
+    val location: String = "",
+    val industry: String = ""
 )

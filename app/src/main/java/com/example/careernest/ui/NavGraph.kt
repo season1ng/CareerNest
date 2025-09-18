@@ -52,6 +52,7 @@ import com.example.careernest.data.repository.UserRepository
 import com.example.careernest.ui.screens.JobPreferencesViewModelFactory
 import com.example.careernest.ui.screens.ResumeViewModelFactory
 import com.example.careernest.ui.screens.UserViewModelFactory
+import com.example.careernest.ui.screens.jobs.CompanyDetailScreen
 
 @Composable
 fun NavGraph(
@@ -343,6 +344,30 @@ fun NavGraph(
                 jobId = jobId,
                 viewModel = viewModel
             )
+        }
+        composable(
+            "company_detail/{companyId}",
+            arguments = listOf(navArgument("companyId") { type = NavType.StringType })
+        ) { backStackEntry ->
+            val companyId = backStackEntry.arguments?.getString("companyId") ?: ""
+            val viewModel: JobViewModel = viewModel(
+                factory = object : ViewModelProvider.Factory {
+                    override fun <T : ViewModel> create(
+                        modelClass: Class<T>,
+                        extras: CreationExtras
+                    ): T {
+                        val savedStateHandle = extras.createSavedStateHandle()
+                        return JobViewModel(
+                            jobRepository = jobRepository,
+                            companyRepository = companyRepository,
+                            applicationRepository = applicationRepository,
+                            userRepository = userRepository,
+                            savedStateHandle = savedStateHandle
+                        ) as T
+                    }
+                }
+            )
+            CompanyDetailScreen(navController, viewModel, companyId)
         }
         composable(
             "applicationForm/{jobId}",

@@ -301,7 +301,7 @@ fun JobScreen(
                             CompanyCard(
                                 company = company,
                                 onViewClick = {
-                                    // Navigate to company details
+                                    navController.navigate("company_detail/${company.id}")
                                 }
                             )
                             Spacer(Modifier.height(20.dp))
