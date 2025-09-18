@@ -29,16 +29,16 @@ import java.nio.charset.StandardCharsets
 import androidx.compose.ui.platform.LocalContext
 
 @Composable
-//fun NavGraph(
-//    navController: NavHostController,
-//    jobRepository: JobRepository,
-//    companyRepository: CompanyRepository
-//){
+fun NavGraph(
+    navController: NavHostController,
+    jobRepository: JobRepository,
+    companyRepository: CompanyRepository
+){
 //    val userViewModel: UserViewModel = viewModel()
 //    val jobPreferencesViewModel: JobPreferencesViewModel = viewModel()
 //    val resumeViewModel: ResumeViewModel = viewModel()
 //    val educationViewModel: EducationViewModel = viewModel()
-fun NavGraph(navController: NavHostController) {
+//fun NavGraph(navController: NavHostController) {
 
 
     val context = LocalContext.current.applicationContext
@@ -49,7 +49,7 @@ fun NavGraph(navController: NavHostController) {
     val educationViewModel: EducationViewModel = androidx.lifecycle.viewmodel.compose.viewModel(
         factory = object : androidx.lifecycle.ViewModelProvider.Factory {
             override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
-                return com.example.careernest.ui.screens.EducationViewModel(userId) as T
+                return EducationViewModel(userId) as T
             }
         }
     )

@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.example.careernest.auth.AuthManager
 import com.example.careernest.data.repository.FirebaseUserRepository
+import com.example.careernest.ui.viewmodels.UserViewModel
 
 class UserViewModelFactory(private val context: Context) : ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: Class<T>): T {

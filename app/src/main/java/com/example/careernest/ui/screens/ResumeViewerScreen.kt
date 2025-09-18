@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import com.example.careernest.ui.viewmodels.ResumeViewModel
 import com.example.careernest.utils.FileUtils
 import java.io.File
 

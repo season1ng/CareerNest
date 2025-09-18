@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModelProvider
 import com.example.careernest.auth.AuthManager
 import com.example.careernest.data.repository.FirebaseJobPreferencesRepository
 import com.example.careernest.data.repository.JobPreferencesRepository
+import com.example.careernest.ui.viewmodels.JobPreferencesViewModel
 
 class JobPreferencesViewModelFactory(private val context: Context) : ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: Class<T>): T {

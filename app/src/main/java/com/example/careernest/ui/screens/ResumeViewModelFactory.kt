@@ -6,6 +6,7 @@ import com.example.careernest.auth.AuthManager
 import com.example.careernest.data.repository.FirebaseResumeRepository
 
 import android.content.Context
+import com.example.careernest.ui.viewmodels.ResumeViewModel
 
 class ResumeViewModelFactory(private val context: Context) : ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
