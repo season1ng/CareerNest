@@ -11,8 +11,11 @@ import com.example.careernest.data.model.Job
 import com.example.careernest.data.repository.ApplicationRepository
 import com.example.careernest.data.repository.CompanyRepository
 import com.example.careernest.data.repository.JobRepository
+import com.example.careernest.data.repository.UserRepository
 import com.example.careernest.ui.JobUiState
 import com.example.careernest.ui.screens.jobs.SearchMode
+import com.google.firebase.Firebase
+import com.google.firebase.firestore.firestore
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -23,6 +26,7 @@ class JobViewModel(
     private val jobRepository: JobRepository,
     private val companyRepository: CompanyRepository,
     private val applicationRepository: ApplicationRepository,
+    private val userRepository: UserRepository,
     private val savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
@@ -321,6 +325,7 @@ class JobViewModel(
                     status = ApplicationStatus.PENDING
                 )
                 applicationRepository.submitApplication(application)
+                userRepository.incrementPendingApplications(userId)
             } catch (e: Exception) {
                 // handle error
             }

@@ -2,15 +2,17 @@ package com.example.careernest.data.repository
 
 import android.util.Log
 import com.example.careernest.data.model.User
+import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.tasks.await
 
-class FirebaseUserRepository : UserRepository {
+class FirebaseUserRepository(
+    private val firestore: FirebaseFirestore
+) : UserRepository {
 
-    private val firestore: FirebaseFirestore = FirebaseFirestore.getInstance()
     private val usersRef = firestore.collection("users")
     private val listeners = mutableMapOf<String, ListenerRegistration>()
 
@@ -85,6 +87,20 @@ class FirebaseUserRepository : UserRepository {
             Log.d("FirebaseUserRepo", "User deleted successfully")
         } catch (e: Exception) {
             Log.e("FirebaseUserRepo", "Error deleting user: ${e.message}", e)
+            throw e
+        }
+    }
+
+    override suspend fun incrementPendingApplications(userId: String) {
+        val userRef = usersRef.document(userId)
+        try {
+            // Using FieldValue.increment for atomic and safe increment
+            userRef.update("pendingApplications", FieldValue.increment(1)).await()
+            Log.d("FirebaseUserRepository", "Successfully incremented pending applications for user $userId")
+        } catch (e: Exception) {
+            Log.e("FirebaseUserRepository", "Error incrementing pending applications for user $userId", e)
+            // Re-throw the exception to be handled by the caller (ViewModel)
+            // This allows the ViewModel to update the UI with an error state
             throw e
         }
     }

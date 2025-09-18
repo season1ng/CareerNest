@@ -26,6 +26,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import com.example.careernest.data.repository.ApplicationRepository
 import com.example.careernest.data.repository.CompanyRepository
 import com.example.careernest.data.repository.JobRepository
+import com.example.careernest.data.repository.UserRepository
 import com.example.careernest.ui.NavGraph
 
 data class BottomNavItem(
@@ -39,7 +40,8 @@ fun BottomNavigationApp(
     navController: NavHostController,
     jobRepository: JobRepository,
     companyRepository: CompanyRepository,
-    applicationRepository: ApplicationRepository
+    applicationRepository: ApplicationRepository,
+    userRepository: UserRepository
 ) {
     val items = listOf(
         BottomNavItem("job", Icons.Default.Work, "Jobs"),
@@ -81,7 +83,8 @@ fun BottomNavigationApp(
                 navController = navController,
                 jobRepository = jobRepository,
                 companyRepository = companyRepository,
-                applicationRepository = applicationRepository
+                applicationRepository = applicationRepository,
+                userRepository = userRepository
             )
         }
     } else {
@@ -147,7 +150,8 @@ fun BottomNavigationApp(
                     navController = navController,
                     jobRepository = jobRepository,       // <<--- PASS REPOSITORIES TO NAVGRAPH
                     companyRepository = companyRepository, // <<--- PASS REPOSITORIES TO NAVGRAPH
-                    applicationRepository = applicationRepository
+                    applicationRepository = applicationRepository,
+                    userRepository = userRepository
                 )
             }
         }
