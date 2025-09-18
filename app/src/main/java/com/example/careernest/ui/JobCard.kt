@@ -85,7 +85,7 @@ fun JobCard(job: Job, onApplyClick: () -> Unit) {
                     Text(job.title, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
                     Text(job.type)
                     Text(job.location)
-                    Text(job.workHours)
+                    Text("${job.workHours} Hours / Day")
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),

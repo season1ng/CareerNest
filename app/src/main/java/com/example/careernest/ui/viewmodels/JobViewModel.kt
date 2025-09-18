@@ -295,7 +295,7 @@ class JobViewModel(
                 type = "Full Time",
                 options = "On-site",
                 location = "Menara Shell - KL Sentral",
-                workHours = "9am - 5pm",
+                workHours = 8,
                 minSalary = 5000,
                 maxSalary = 6000
             )
@@ -306,7 +306,7 @@ class JobViewModel(
                 type = "Full Time",
                 options = "Remote",
                 location = "Singapore",
-                workHours = "9am - 6pm",
+                workHours = 8,
                 minSalary = 6000,
                 maxSalary = 8000
             )

@@ -8,7 +8,9 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.careernest.data.model.Chat
@@ -26,17 +28,39 @@ fun ChatsScreen(
     Scaffold(
         topBar = { TopAppBar(title = { Text("Conversations") }) }
     ) { padding ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-        ) {
-            items(chats) { chat ->
-                ChatItem(chat = chat, onChatClicked = onChatClicked)
+        if (chats.isEmpty()) {
+            // If it is, show the "empty state" message.
+            EmptyChatScreen(modifier = Modifier.padding(padding))
+        } else {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+            ) {
+                items(chats) { chat ->
+                    ChatItem(chat = chat, onChatClicked = onChatClicked)
+                }
             }
         }
     }
 }
+
+@Composable
+fun EmptyChatScreen(modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(16.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = "You have no conversations yet.\n\nStart a chat by visiting a user's profile.",
+            style = MaterialTheme.typography.bodyLarge,
+            textAlign = TextAlign.Center
+        )
+    }
+}
+
 
 @Composable
 fun ChatItem(chat: Chat, onChatClicked: (chatId: String) -> Unit) {
