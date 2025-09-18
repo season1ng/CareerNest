@@ -54,8 +54,6 @@ class MainActivity : ComponentActivity() {
                         )
                 ) {
                     val navController = rememberNavController()
-
-                    // 2. Call your NavGraph with all the required parameters
                     NavGraph(
                         navController = navController,
                         jobRepository = jobRepository,

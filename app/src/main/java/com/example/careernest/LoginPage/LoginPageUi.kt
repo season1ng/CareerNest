@@ -37,7 +37,7 @@ val NestDarkGrey = Color(0xFF566573)
 @Composable
 fun LoginScreen(
     loginPageViewModel: LoginPageViewModel = viewModel(),
-    onLoginSuccess: () -> Unit,
+    onLoginSuccess: (userType: String) -> Unit,
     onCreateAccountClicked: () -> Unit = {},
     onForgotPasswordClicked: () -> Unit = {}
 ) {
@@ -47,7 +47,7 @@ fun LoginScreen(
         // LaunchedEffect prevents the navigation from being called multiple times
         LaunchedEffect(key1 = Unit) {
             // <<< CHANGE 3: Call the hoisted callback instead of navigating directly.
-            onLoginSuccess() // This signals the NavGraph to navigate.
+            onLoginSuccess(uiState.userType)
             loginPageViewModel.onLoginHandled() // Reset the login state in the ViewModel
         }
     }
@@ -252,7 +252,7 @@ fun UserTypeToggle(selectedType: String, onTypeSelected: (String) -> Unit) {
 @Composable
 fun LoginScreenPreview() {
     LoginScreen(
-        onLoginSuccess = {},
+        onLoginSuccess = { userType -> /* In preview, do nothing */ },
         onCreateAccountClicked = {},
         onForgotPasswordClicked = {}
     )}

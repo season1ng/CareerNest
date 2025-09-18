@@ -1,5 +1,6 @@
 package com.example.careernest.ui
 
+import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -7,7 +8,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.careernest.ui.screens.ChatScreen
+import com.example.careernest.ui.screens.ChatScreenKS
 import com.example.careernest.ui.screens.ProfileScreen
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -15,6 +16,9 @@ import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.CreationExtras
 import com.example.careernest.LoginPage.LoginScreen
 import com.example.careernest.LoginPage.SignUpScreen
+import com.example.careernest.chatmodule.ChatScreen
+import com.example.careernest.chatmodule.ChatViewModel
+import com.example.careernest.chatmodule.ChatsScreen
 import com.example.careernest.data.repository.CompanyRepository
 import com.example.careernest.data.repository.JobRepository
 import com.example.careernest.ui.screens.ApplicationFormScreen
@@ -59,27 +63,71 @@ fun NavGraph(
             )
             JobScreen(navController = navController, viewModel = viewModel)
         }
+//        composable("chat") {
+//            ChatScreen(navController = navController)
+//        }
         composable("chat") {
-            ChatScreen(navController = navController)
+            ChatsScreen(
+                onChatClicked = { chatId ->
+                    // Navigate to a specific chat when an item is clicked
+                    navController.navigate("chat/$chatId")
+                }
+            )
         }
-        composable("login"){
-            LoginScreen(onLoginSuccess = {
-                // This is the instruction for what to do on success.
-                // We tell the navController to go to the "application" screen.
-                navController.navigate("job") {
-                    // This is the crucial part for a good user experience.
-                    // It removes the login screen from the back stack.
-                    popUpTo("login") {
-                        inclusive = true
+
+// Add a route for a specific chat, passing the chatId as an argument
+        composable("chat/{chatId}") {
+            // We need a custom factory to pass the chatId to the ViewModel
+            val chatViewModel: ChatViewModel = viewModel(
+                factory = object : ViewModelProvider.Factory {
+                    override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T {
+                        val savedStateHandle = extras.createSavedStateHandle()
+                        return ChatViewModel(savedStateHandle) as T
                     }
                 }
+            )
+            ChatScreen(chatViewModel = chatViewModel)
+        }
+        composable("login") {
+            // The lambda for onLoginSuccess now receives the userType as a parameter
+            LoginScreen(onLoginSuccess = { userType ->
+
+                // --- THIS IS THE NEW LOGIC ---
+                // Use a 'when' statement to decide where to navigate
+                when (userType) {
+                    "Employee" -> {
+                        navController.navigate("job") {
+                            // This logic is the same: clear the back stack
+                            popUpTo("login") {
+                                inclusive = true
+                            }
+                        }
+                    }
+                    "Employer" -> {
+                        // Navigate to your new destination for employers
+                        navController.navigate("employer_dashboard") { // <-- CHANGE THIS to your actual route
+                            // Use the same logic to clear the back stack
+                            popUpTo("login") {
+                                inclusive = true
+                            }
+                        }
+                    }
+                    // You can add an 'else' block for safety, though it's unlikely to be hit
+                    else -> {
+                        // Handle unexpected user type, maybe navigate to a default screen or log an error
+                        Log.e("NavGraph", "Unknown user type on login: $userType")
+                    }
+                }
+                // --- END OF NEW LOGIC ---
+
             },
                 onCreateAccountClicked = {
                     navController.navigate("signup")
                 },
                 onForgotPasswordClicked = {
                     navController.navigate("forgot_password")
-                })
+                }
+            )
         }
         composable("signup") {
             SignUpScreen(
