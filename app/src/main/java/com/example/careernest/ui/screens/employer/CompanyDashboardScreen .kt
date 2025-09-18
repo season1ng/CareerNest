@@ -35,11 +35,10 @@ import com.example.careernest.ui.viewmodels.employer.CompanyViewModelFactory
 fun CompanyDashboardScreen(
     onJobClick: (Job) -> Unit,
     onViewProfile: () -> Unit,
-    onEditProfile: () -> Unit,
     onAddJob: () -> Unit,
-    onViewApplicants: (String) -> Unit, // Navigate to applicants for a job
-    onViewMatchedEmployees: () -> Unit, // Navigate to matched employees screen
-    onViewReviews: () -> Unit, // Navigate to reviews screen
+    onViewApplicants: (String) -> Unit,
+    onViewMatchedEmployees: () -> Unit,
+    onViewReviews: () -> Unit,
     jobViewModel: JobViewModel = viewModel(
         factory = JobViewModelFactory(
             jobRepository = FakeJobRepository(),
@@ -54,16 +53,25 @@ fun CompanyDashboardScreen(
     val company by companyViewModel.company.collectAsState()
     var selectedTab by remember { mutableStateOf(0) }
 
-    // Load company data - using ID "1" which exists in your repository (Microsoft)
+    // Load company data and jobs for that company
     LaunchedEffect(Unit) {
-        println("Dashboard: Loading company data") // Debug log
-        companyViewModel.loadCompany("1") // Use "1" for Microsoft from your repository
+        println("Dashboard: Loading company data")
+        companyViewModel.loadCompany("1") // Load Microsoft (ID "1")
+    }
+
+    // Load jobs when company data is available
+    LaunchedEffect(company) {
+        company?.let { companyData ->
+            println("Dashboard: Loading jobs for company: ${companyData.name}")
+            jobViewModel.loadJobsForCompany(companyData.name)
+        }
     }
 
     // Debug: Log the company and jobs state
     LaunchedEffect(company, uiState.jobs) {
-        println("Dashboard: Company = $company") // Debug log
-        println("Dashboard: Jobs count = ${uiState.jobs.size}") // Debug log
+        println("Dashboard: Company = $company")
+        println("Dashboard: Jobs count = ${uiState.jobs.size}")
+        println("Dashboard: Jobs = ${uiState.jobs}")
     }
 
     Scaffold(
@@ -93,7 +101,6 @@ fun CompanyDashboardScreen(
                 rating = company?.rating ?: 0.0f,
                 reviewCount = company?.reviewCount ?: 0,
                 onViewProfile = onViewProfile,
-                onEditProfile = onEditProfile
             )
 
             // Tab Layout
@@ -110,7 +117,7 @@ fun CompanyDashboardScreen(
                 Tab(
                     selected = selectedTab == 1,
                     onClick = { selectedTab = 1 },
-                    text = { Text("Applications") }
+                    text = { Text("View Applications") }
                 )
                 Tab(
                     selected = selectedTab == 2,
@@ -130,7 +137,7 @@ fun CompanyDashboardScreen(
                 )
                 1 -> ApplicationsTab(
                     onViewApplicants = onViewApplicants,
-                    jobs = uiState.jobs
+                    jobs = uiState.jobs // This will now show only company jobs
                 )
                 2 -> MatchedEmployeesTab(
                     onViewMatchedEmployees = onViewMatchedEmployees
@@ -139,14 +146,12 @@ fun CompanyDashboardScreen(
         }
     }
 }
-
 @Composable
 fun CompanyHeader(
     companyName: String,
     rating: Float,
     reviewCount: Int,
     onViewProfile: () -> Unit,
-    onEditProfile: () -> Unit
 ) {
     Card(
         modifier = Modifier
@@ -168,10 +173,8 @@ fun CompanyHeader(
                     .background(Color.White),
                 contentAlignment = Alignment.Center
             ) {
-                // Display company name initial or logo placeholder
                 when (companyName) {
                     "Microsoft" -> {
-                        // Microsoft logo colors placeholder
                         Box(
                             modifier = Modifier
                                 .size(32.dp)
@@ -197,7 +200,6 @@ fun CompanyHeader(
                         )
                     }
                     else -> {
-                        // Generic company logo - show first letter
                         Text(
                             text = companyName.take(1),
                             color = Color(0xFF2E3B82),
@@ -234,28 +236,26 @@ fun CompanyHeader(
                 }
             }
 
-            // View/Edit Profile Button
-            OutlinedButton(
-                onClick = onViewProfile,
-                colors = ButtonDefaults.outlinedButtonColors(
-                    contentColor = Color.White
-                ),
-                border = ButtonDefaults.outlinedButtonBorder.copy(
-                    brush = androidx.compose.ui.graphics.SolidColor(Color.White)
-                )
-            ) {
-                Icon(
-                    Icons.Default.Edit,
-                    contentDescription = "Edit",
-                    modifier = Modifier.size(16.dp)
-                )
-                Spacer(modifier = Modifier.width(4.dp))
-                Text("View or Edit Profile", fontSize = 12.sp)
+            // UPDATED: Separate View and Edit buttons
+            Column {
+                OutlinedButton(
+                    onClick = onViewProfile,
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        contentColor = Color.White
+                    ),
+                    border = ButtonDefaults.outlinedButtonBorder.copy(
+                        brush = androidx.compose.ui.graphics.SolidColor(Color.White)
+                    ),
+                    modifier = Modifier.height(32.dp)
+                ) {
+                    Text("View Profile", fontSize = 10.sp)
+                }
+
+                Spacer(modifier = Modifier.height(4.dp))
             }
         }
     }
 }
-
 @Composable
 fun UploadedJobsTab(
     jobs: List<Job>,
@@ -275,10 +275,14 @@ fun UploadedJobsTab(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             items(jobs) { job ->
+                val timePosted = calculateTimePosted(job.datePosted)
+
                 JobCard(
                     job = job,
                     onClick = { onJobClick(job) },
-                    onViewApplicants = { onViewApplicants(job.id) }
+                    applicationCount = job.applicationCount,
+                    department = job.department,
+                    timePosted = timePosted
                 )
             }
         }
@@ -294,48 +298,92 @@ fun UploadedJobsTab(
 }
 
 @Composable
-fun JobCard(job: Job, onClick: () -> Unit, onViewApplicants: () -> Unit) {
+fun JobCard(
+    job: Job,
+    onClick: () -> Unit,
+    applicationCount: Int = 0,
+    department: String = "",
+    timePosted: String = ""
+) {
     Card(
         modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onClick() },
-        elevation = CardDefaults.cardElevation(4.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFFF8F9FA))
+            .fillMaxWidth(),
+        elevation = CardDefaults.cardElevation(2.dp),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFFF5F5F5)),
+        shape = RoundedCornerShape(8.dp)
     ) {
-        Row(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
+                .padding(16.dp)
         ) {
-            Column(modifier = Modifier.weight(1f)) {
+            // Job Title
+            Text(
+                text = job.title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = Color.Black,
+                textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline
+            )
+
+            Spacer(modifier = Modifier.height(4.dp))
+
+            // Location and Job Type
+            Text(
+                text = "${job.location} (${job.type})",
+                style = MaterialTheme.typography.bodySmall,
+                color = Color.Black
+            )
+
+            // Department or additional info (only show if not empty)
+            if (department.isNotEmpty()) {
                 Text(
-                    text = job.title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = job.location,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = Color.Gray
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = "${job.type} • ${job.options}",
+                    text = department,
                     style = MaterialTheme.typography.bodySmall,
-                    color = Color.Gray
+                    color = Color.Black
                 )
             }
 
-            Button(
-                onClick = onViewApplicants,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF2E3B82)
-                ),
-                modifier = Modifier.padding(start = 8.dp)
+            // Company info (only show if different from logged-in company)
+            if (job.companyName.isNotEmpty()) {
+                Text(
+                    text = job.companyName,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color.Black
+                )
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // Time and Application Count Row
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("View Applicants", color = Color.White, fontSize = 12.sp)
+                // Time posted (only show if provided)
+                if (timePosted.isNotEmpty()) {
+                    Text(
+                        text = timePosted,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color.Gray
+                    )
+                } else {
+                    Spacer(modifier = Modifier.width(1.dp))
+                }
+
+                // Application count badge
+                Surface(
+                    color = Color(0xFF2E3B82),
+                    shape = RoundedCornerShape(16.dp)
+                ) {
+                    Text(
+                        text = "$applicationCount Apply",
+                        color = Color.White,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                    )
+                }
             }
         }
     }
@@ -359,38 +407,79 @@ fun ApplicationsTab(
         Spacer(modifier = Modifier.height(16.dp))
 
         LazyColumn(
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             items(jobs) { job ->
                 Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { onViewApplicants(job.id) },
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFFF8F9FA))
+                    modifier = Modifier.fillMaxWidth(),
+                    elevation = CardDefaults.cardElevation(2.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFFF5F5F5)),
+                    shape = RoundedCornerShape(8.dp)
                 ) {
-                    Row(
+                    Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(12.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                            .padding(16.dp)
                     ) {
-                        Column(modifier = Modifier.weight(1f)) {
+                        // Job Title
+                        Text(
+                            text = job.title,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.Black,
+                            textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline
+                        )
+
+                        Spacer(modifier = Modifier.height(4.dp))
+
+                        // Location and Job Type
+                        Text(
+                            text = "${job.location} (${job.type})",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Color.Black
+                        )
+
+                        if (job.department.isNotEmpty()) {
                             Text(
-                                text = job.title,
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Medium
-                            )
-                            Text(
-                                text = "${job.location} • ${job.type}",
+                                text = job.department,
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Color.Gray
+                                color = Color.Black
                             )
                         }
-                        Text(
-                            text = "View Applications",
-                            color = Color(0xFF2E3B82),
-                            style = MaterialTheme.typography.bodySmall
-                        )
+
+                        if (job.companyName.isNotEmpty()) {
+                            Text(
+                                text = job.companyName,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = Color.Black
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.height(12.dp))
+
+                        // Row with Time + Applications Count
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            // You can add calculateTimePosted(job.datePosted) here if needed
+                            Spacer(modifier = Modifier.width(1.dp))
+
+                            // Application count badge (CLICKABLE in this tab)
+                            Surface(
+                                color = Color(0xFF2E3B82),
+                                shape = RoundedCornerShape(16.dp),
+                                modifier = Modifier.clickable { onViewApplicants(job.id) }
+                            ) {
+                                Text(
+                                    text = "${job.applicationCount} Apply",
+                                    color = Color.White,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -430,5 +519,20 @@ fun MatchedEmployeesTab(
         ) {
             Text("View Matched Employees", color = Color.White)
         }
+
+    }
+}
+
+private fun calculateTimePosted(datePosted: Long): String {
+    val now = System.currentTimeMillis()
+    val diffInMillis = now - datePosted
+    val diffInDays = diffInMillis / (1000 * 60 * 60 * 24)
+
+    return when {
+        diffInDays == 0L -> "Today"
+        diffInDays == 1L -> "1 day ago"
+        diffInDays < 30 -> "$diffInDays days ago"
+        diffInDays < 365 -> "${diffInDays / 30} months ago"
+        else -> "${diffInDays / 365} years ago"
     }
 }

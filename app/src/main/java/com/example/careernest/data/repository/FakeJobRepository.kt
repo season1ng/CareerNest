@@ -91,4 +91,8 @@ class FakeJobRepository : JobRepository {
         current.addAll(newCandidates)
         candidatesMap[jobId] = current
     }
+
+    override suspend fun getJobsByCompany(companyName: String): List<Job> {
+        return jobList.filter { it.companyName.equals(companyName, ignoreCase = true) }
+    }
 }

@@ -11,13 +11,19 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-// This class will hold all the state needed for your EditProfileScreen.
-// Putting it here keeps it co-located with the ViewModel that manages it.
+// Updated EditProfileUiState to include all Company model fields
 data class EditProfileUiState(
     val name: String = "",
     val description: String = "",
+    val industry: String = "",
+    val location: String = "",
+    val website: String = "",
+    val founded: String = "",
+    val employeeCount: String = "",
+    val specialties: String = "",
     val isLoading: Boolean = true,
-    val isSaving: Boolean = false
+    val isSaving: Boolean = false,
+    val errorMessage: String? = null
 )
 
 class CompanyViewModel(private val repository: CompanyRepository) : ViewModel() {
@@ -29,9 +35,7 @@ class CompanyViewModel(private val repository: CompanyRepository) : ViewModel() 
     private val _reviews = MutableStateFlow<List<Review>>(emptyList())
     val reviews: StateFlow<List<Review>> = _reviews.asStateFlow()
 
-
-    // --- 2. ADD THIS NEW STATE FOR THE EDIT SCREEN ---
-    // This state is separate and is used ONLY by your EditProfileScreen.
+    // --- State for the edit screen ---
     private val _editProfileUiState = MutableStateFlow(EditProfileUiState())
     val editProfileUiState: StateFlow<EditProfileUiState> = _editProfileUiState.asStateFlow()
 
@@ -61,63 +65,114 @@ class CompanyViewModel(private val repository: CompanyRepository) : ViewModel() 
         }
     }
 
-
-
+    // --- Updated loadProfileForEditing to include all fields ---
     fun loadProfileForEditing(companyId: String) {
         companyIdForEdit = companyId
-        _editProfileUiState.update { it.copy(isLoading = true) }
+        _editProfileUiState.update { it.copy(isLoading = true, errorMessage = null) }
 
         viewModelScope.launch {
-            val companyToEdit = repository.getCompanyById(companyId)
-            companyToEdit?.let { company ->
+            try {
+                val companyToEdit = repository.getCompanyById(companyId)
+                companyToEdit?.let { company ->
+                    _editProfileUiState.update {
+                        it.copy(
+                            name = company.name,
+                            description = company.description,
+                            industry = company.industry ?: "",
+                            location = company.location ?: "",
+                            founded = company.founded ?: "",
+                            employeeCount = company.employeeCount ?: "",
+                            specialties = company.specialties ?: "",
+                            isLoading = false
+                        )
+                    }
+                }
+            } catch (e: Exception) {
                 _editProfileUiState.update {
                     it.copy(
-                        name = company.name,
-                        description = company.description,
-                        isLoading = false
+                        isLoading = false,
+                        errorMessage = "Failed to load profile: ${e.message}"
                     )
                 }
             }
         }
     }
 
-    /**
-     * Called by the UI when the user types in the name field.
-     */
+    // --- UI Change Functions ---
     fun onNameChange(newName: String) {
         _editProfileUiState.update { it.copy(name = newName) }
     }
 
-    /**
-     * Called by the UI when the user types in the description field.
-     */
     fun onDescriptionChange(newDescription: String) {
         _editProfileUiState.update { it.copy(description = newDescription) }
     }
 
-    /**
-     * Saves the changes from the edit screen.
-     */
+    fun onIndustryChange(newIndustry: String) {
+        _editProfileUiState.update { it.copy(industry = newIndustry) }
+    }
+
+    fun onLocationChange(newLocation: String) {
+        _editProfileUiState.update { it.copy(location = newLocation) }
+    }
+
+    fun onFoundedChange(newFounded: String) {
+        _editProfileUiState.update { it.copy(founded = newFounded) }
+    }
+
+    fun onEmployeeCountChange(newEmployeeCount: String) {
+        _editProfileUiState.update { it.copy(employeeCount = newEmployeeCount) }
+    }
+
+    fun onSpecialtiesChange(newSpecialties: String) {
+        _editProfileUiState.update { it.copy(specialties = newSpecialties) }
+    }
+
+    // --- Updated saveProfile to handle all fields ---
     fun saveProfile() {
         val currentUiState = _editProfileUiState.value
         val companyId = companyIdForEdit ?: return // Safety check
 
         viewModelScope.launch {
-            _editProfileUiState.update { it.copy(isSaving = true) }
+            _editProfileUiState.update { it.copy(isSaving = true, errorMessage = null) }
 
-            // We need the original rating and review count, so we fetch the original company again
-            val originalCompany = repository.getCompanyById(companyId)
+            try {
+                // Get the original company to preserve fields we don't edit (like rating)
+                val originalCompany = repository.getCompanyById(companyId)
 
-            val updatedCompany = Company(
-                id = companyId,
-                name = currentUiState.name,
-                description = currentUiState.description,
-                rating = originalCompany?.rating ?: 0.0f,
-                reviewCount = originalCompany?.reviewCount ?: 0
-            )
+                val updatedCompany = Company(
+                    id = companyId,
+                    name = currentUiState.name,
+                    description = currentUiState.description,
+                    rating = originalCompany?.rating ?: 0.0f,
+                    reviewCount = originalCompany?.reviewCount ?: 0,
+                    industry = currentUiState.industry.takeIf { it.isNotBlank() },
+                    location = currentUiState.location.takeIf { it.isNotBlank() },
+                    founded = currentUiState.founded.takeIf { it.isNotBlank() },
+                    employeeCount = currentUiState.employeeCount.takeIf { it.isNotBlank() },
+                    specialties = currentUiState.specialties.takeIf { it.isNotBlank() },
+                    logo = originalCompany?.logo // Preserve existing logo
+                )
 
-            repository.updateCompany(updatedCompany) // Directly call repository function
-            _editProfileUiState.update { it.copy(isSaving = false) }
+                repository.updateCompany(updatedCompany)
+
+                // Update the main company state as well so other screens reflect changes
+                _company.value = updatedCompany
+
+                _editProfileUiState.update { it.copy(isSaving = false) }
+
+            } catch (e: Exception) {
+                _editProfileUiState.update {
+                    it.copy(
+                        isSaving = false,
+                        errorMessage = "Failed to save profile: ${e.message}"
+                    )
+                }
+            }
         }
+    }
+
+    // --- Helper function to clear any error messages ---
+    fun clearError() {
+        _editProfileUiState.update { it.copy(errorMessage = null) }
     }
 }

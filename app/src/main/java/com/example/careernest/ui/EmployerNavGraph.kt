@@ -18,12 +18,12 @@ fun EmployerNavGraph(
 ) {
     NavHost(
         navController = navController,
-        startDestination = "candidates", // ✅ clean start
+        startDestination = "candidates",
         modifier = modifier
     ) {
-        // ✅ Applicants Tab (simple route for bottom nav)
+        // ✅ Applicants Tab
         composable("candidates") {
-            ApplicantsScreen(jobId = "demoJobId") // You can wire a real jobId later
+            ApplicantsScreen(jobId = "demoJobId")
         }
 
         // ✅ Chat Tab
@@ -31,19 +31,15 @@ fun EmployerNavGraph(
             ChatScreen(navController = navController)
         }
 
-        // ✅ Job Management Tab - NOW USING COMPANY DASHBOARD
+        // ✅ Job Management Tab - FIXED NAVIGATION ROUTES
         composable("myJobs") {
             CompanyDashboardScreen(
                 onJobClick = { job ->
                     navController.navigate("applicants/${job.id}")
                 },
                 onViewProfile = {
-                    // Use actual company ID that exists in repository ("1" for Microsoft)
-                    navController.navigate("companyProfile/1")
-                },
-                onEditProfile = {
-                    // Use actual company ID that exists in repository ("1" for Microsoft)
-                    navController.navigate("editProfile/1")
+                    // FIXED: Use the correct route name that matches the composable
+                    navController.navigate("company_profile/1")
                 },
                 onAddJob = {
                     navController.navigate("addJob")
@@ -55,7 +51,7 @@ fun EmployerNavGraph(
                     navController.navigate("matchedEmployees")
                 },
                 onViewReviews = {
-                    navController.navigate("reviews/1") // Microsoft's reviews
+                    navController.navigate("reviews/1")
                 }
             )
         }
@@ -63,37 +59,31 @@ fun EmployerNavGraph(
         // ✅ Add Job
         composable("addJob") {
             AddJobScreen(
-                onJobPosted = { navController.navigate("myJobs") }
+                onJobPosted = { navController.navigate("myJobs") },
+                onBack = { navController.popBackStack() }
+
             )
         }
 
-        // ✅ Applicants for a Job (parameterized)
+        // ✅ Applicants for a Job
         composable("applicants/{jobId}") { backStackEntry ->
             val jobId = backStackEntry.arguments?.getString("jobId") ?: ""
             ApplicantsScreen(jobId = jobId)
         }
 
-        // ✅ Company Profile
+        // ✅ Company Profile - ROUTE NAME MATCHES NOW
         composable(
-            // The route to your company profile screen
             route = "company_profile/{companyId}",
             arguments = listOf(navArgument("companyId") { type = NavType.StringType })
         ) { backStackEntry ->
-
             val companyId = backStackEntry.arguments?.getString("companyId")
 
             if (companyId != null) {
                 CompanyProfileScreen(
                     companyId = companyId,
-
-                    // --- THIS IS THE FIX ---
-                    // You are now telling the screen what to do when "Edit Profile" is clicked.
                     onEditProfile = {
-                        // Navigate to the edit screen, passing the same companyId
                         navController.navigate("edit_profile/$companyId")
                     },
-
-                    // Also connect the back button
                     onBack = {
                         navController.popBackStack()
                     }
@@ -101,25 +91,20 @@ fun EmployerNavGraph(
             }
         }
 
-
-        // ✅ Edit Company Profile
+        // ✅ Edit Company Profile - ROUTE NAME MATCHES NOW
         composable(
-            route = "edit_profile/{companyId}", // The route includes a placeholder for the ID
+            route = "edit_profile/{companyId}",
             arguments = listOf(navArgument("companyId") { type = NavType.StringType })
         ) { backStackEntry ->
-            // Extract the companyId from the navigation arguments
             val companyId = backStackEntry.arguments?.getString("companyId")
 
-            // Ensure the ID is not null before showing the screen
             if (companyId != null) {
                 EditProfileScreen(
                     companyId = companyId,
                     onSave = {
-                        // When saving is done, navigate back to the previous screen
                         navController.popBackStack()
                     },
                     onBack = {
-                        // When the back arrow is clicked, also navigate back
                         navController.popBackStack()
                     }
                 )

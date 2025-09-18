@@ -202,10 +202,6 @@ fun NavGraph(
                     // Use actual company ID that exists in repository ("1" for Microsoft)
                     navController.navigate("companyProfile/1")
                 },
-                onEditProfile = {
-                    // Use actual company ID that exists in repository ("1" for Microsoft)
-                    navController.navigate("editProfile/1")
-                },
                 onAddJob = {
                     navController.navigate("addJob")
                 },

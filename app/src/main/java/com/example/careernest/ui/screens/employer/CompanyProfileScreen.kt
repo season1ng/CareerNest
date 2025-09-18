@@ -50,7 +50,7 @@ fun CompanyProfileScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Company") },
+                title = { Text("Company Detail") },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.Default.ArrowBack, contentDescription = "Back")
@@ -197,7 +197,6 @@ fun CompanyProfileScreen(
         }
     }
 }
-
 @Composable
 fun ProfileTab(
     company: com.example.careernest.data.model.Company,
@@ -207,7 +206,7 @@ fun ProfileTab(
         modifier = Modifier
             .fillMaxWidth()
             .padding(16.dp)
-            .verticalScroll(rememberScrollState()) // Move verticalScroll here
+            .verticalScroll(rememberScrollState())
     ) {
         if (onEditProfile != null) {
             OutlinedButton(
@@ -262,21 +261,70 @@ fun ProfileTab(
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        company.specialties?.let { specialties ->
-            Text(
-                text = "Specialties",
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color.Black
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = specialties,
-                fontSize = 14.sp,
-                color = Color.Gray,
-                lineHeight = 20.sp
-            )
-        }
+        // ADD: Location Section
+        Text(
+            text = "Location",
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Bold,
+            color = Color.Black
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(
+            text = company.location ?: "Location not specified",
+            fontSize = 14.sp,
+            color = Color.Gray
+        )
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        Text(
+            text = "Founded",
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Bold,
+            color = Color.Black
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(
+            text = company.founded?.toString() ?: "Founded not specified",
+            fontSize = 14.sp,
+            color = Color.Gray
+        )
+
+
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        // ADD: Number of Employees Section
+        Text(
+            text = "Number of Employees",
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Bold,
+            color = Color.Black
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(
+            text = company.employeeCount?.toString() ?: "Employee count not specified",
+            fontSize = 14.sp,
+            color = Color.Gray
+        )
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        // ADD: Specialties Section (always show, handle null case)
+        Text(
+            text = "Specialties",
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Bold,
+            color = Color.Black
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(
+            text = company.specialties ?: "No specialties specified",
+            fontSize = 14.sp,
+            color = Color.Gray,
+            lineHeight = 20.sp
+        )
+
     }
 }
 

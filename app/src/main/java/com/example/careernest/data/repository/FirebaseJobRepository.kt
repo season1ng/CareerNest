@@ -91,6 +91,24 @@ class FirebaseJobRepository(
         }
     }
 
+    override suspend fun getJobsByCompany(companyName: String): List<Job> {
+        return try {
+            val snapshot = jobsCollection
+                .whereEqualTo("companyName", companyName) // Filter by exact company name
+                .orderBy("title")
+                .get()
+                .await()
+
+            snapshot.documents.mapNotNull { doc ->
+                val job = doc.toObject(Job::class.java)
+                job?.apply { id = doc.id }
+            }
+        } catch (e: Exception) {
+            Log.e("FirebaseJobRepo", "Error getting jobs for company: $companyName", e)
+            emptyList()
+        }
+    }
+
     override suspend fun getJobById(jobId: String): Job? {
         return try {
             val documentSnapshot = jobsCollection.document(jobId).get().await()

@@ -322,6 +322,25 @@ class JobViewModel(
         return candidatesFlow
     }
 
+    fun loadJobsForCompany(companyName: String) {
+        viewModelScope.launch {
+            try {
+                _uiState.value = _uiState.value.copy(isLoading = true)
+                val jobs = jobRepository.getJobsByCompany(companyName)
+                _uiState.value = _uiState.value.copy(
+                    jobs = jobs,
+                    isLoading = false
+                )
+            } catch (e: Exception) {
+                Log.e("JobViewModel", "Error loading jobs for company: $companyName", e)
+                _uiState.value = _uiState.value.copy(
+                    isLoading = false,
+                    errorMessage = "Failed to load company jobs."
+                )
+            }
+        }
+    }
+
     //USED FOR ADD SAMPLE DATA
     fun addSampleJobsForTesting() {
         viewModelScope.launch {

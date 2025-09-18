@@ -15,4 +15,8 @@ interface JobRepository {
     ): List<Job>
     suspend fun getJobById(jobId: String): Job?
     suspend fun getCandidatesForJob(jobId: String): List<Candidate>
+
+    suspend fun getJobsByCompany(companyName: String): List<Job>
+
+
 }
