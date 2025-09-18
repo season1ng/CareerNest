@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -19,6 +20,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -50,6 +52,7 @@ fun ApplicationFormScreen(navController: NavController, viewModel: JobViewModel,
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
 
+    var showSuccessDialog by remember { mutableStateOf(false) }
     // Validation function
     fun validateAnswer(): Boolean {
         return when {
@@ -97,15 +100,25 @@ fun ApplicationFormScreen(navController: NavController, viewModel: JobViewModel,
             Surface(shadowElevation = 4.dp) {
                 Button(
                     onClick = {
+                        if (job == null) {
+                            coroutineScope.launch {
+                                snackbarHostState.showSnackbar(
+                                    message = "Job information not available",
+                                    actionLabel = "OK"
+                                )
+                            }
+                            return@Button
+                        }
+
                         if (validateAnswer()) {
                             // Validation passed, submit the application
                             viewModel.submitApplication(
                                 userId = currentUserId,
-                                job = job!!,
+                                job = job, // Safe to use now since we checked for null
                                 answer = answer.trim()
                             )
-                            println("Submitted for ${job.title} ")
-                            navController.navigateUp()
+                            showSuccessDialog = true
+                            println("Submitted for ${job.title}")
                         } else {
                             // Show error message in snackbar
                             coroutineScope.launch {
@@ -127,6 +140,35 @@ fun ApplicationFormScreen(navController: NavController, viewModel: JobViewModel,
             }
         }
     ) { innerPadding ->
+        if (showSuccessDialog) {
+            AlertDialog(
+                onDismissRequest = {
+                    showSuccessDialog = false
+                    navController.navigate("jobs") {
+                        popUpTo("jobs") { inclusive = false }
+                    }
+                },
+                title = {
+                    Text(text = "Application Submitted!")
+                },
+                text = {
+                    Text(text = "Your application has been submitted successfully. You can view its status in your profile.")
+                },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            showSuccessDialog = false
+                            navController.navigate("job") {
+                                popUpTo("job") { inclusive = false }
+                            }
+                        }
+                    ) {
+                        Text("OK")
+                    }
+                }
+            )
+        }
+
         Column(
             modifier = Modifier
                 .padding(innerPadding)
