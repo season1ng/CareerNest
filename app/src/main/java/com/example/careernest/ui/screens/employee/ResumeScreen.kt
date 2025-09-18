@@ -23,11 +23,13 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.example.careernest.ui.viewmodels.employee.ResumeViewModel
 import com.example.careernest.utils.FileUtils
+import androidx.compose.ui.platform.LocalContext
+import com.example.careernest.ui.screens.ResumeViewModelFactory
 
 @Composable
 fun ResumeScreen(
     navController: NavController,
-    resumeViewModel: ResumeViewModel = viewModel()
+    resumeViewModel: ResumeViewModel = androidx.lifecycle.viewmodel.compose.viewModel(factory = ResumeViewModelFactory(LocalContext.current.applicationContext))
 ) {
     val resume by resumeViewModel.resume.collectAsState()
 

@@ -20,22 +20,26 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.ViewModel
+import com.example.careernest.data.model.JobPreferences
 import androidx.navigation.NavController
+import androidx.compose.ui.platform.LocalContext
 import com.example.careernest.ui.viewmodels.employee.JobPreferencesViewModel
 
 @Composable
 fun JobPreferencesScreen(
     navController: NavController,
-    jobPreferencesViewModel: JobPreferencesViewModel = viewModel()
+    jobPreferencesViewModel: JobPreferencesViewModel
 ) {
+
     val jobPreferences by jobPreferencesViewModel.jobPreferences.collectAsState()
 
     var selectedAvailability by remember { mutableStateOf("") }
-    var selectedWorkTypes by remember { mutableStateOf(setOf<String>()) }
+    var selectedWorkTypes by remember { mutableStateOf(listOf<String>()) }
     var preferredLocation by remember { mutableStateOf("") }
     var selectedSalaryType by remember { mutableStateOf("Monthly") }
     var salaryAmount by remember { mutableStateOf("") }
-    var selectedClassifications by remember { mutableStateOf(setOf<String>()) }
+    var selectedClassifications by remember { mutableStateOf(listOf<String>()) }
 
     var availabilityExpanded by remember { mutableStateOf(false) }
     var workTypesExpanded by remember { mutableStateOf(false) }
@@ -45,11 +49,11 @@ fun JobPreferencesScreen(
 
     LaunchedEffect(jobPreferences) {
         selectedAvailability = jobPreferences.availability
-        selectedWorkTypes = jobPreferences.preferredWorkTypes
+        selectedWorkTypes = jobPreferences.preferredWorkTypes ?: listOf()
         preferredLocation = jobPreferences.preferredLocations
         selectedSalaryType = jobPreferences.salaryType
         salaryAmount = jobPreferences.salaryExpectation
-        selectedClassifications = jobPreferences.classificationsOfInterest
+        selectedClassifications = jobPreferences.classificationsOfInterest ?: listOf()
     }
 
     val availabilityOptions = listOf("Now", "2 weeks", "4 weeks", "8 weeks", "12+ weeks")
@@ -258,13 +262,15 @@ fun JobPreferencesScreen(
         // Save Button
         Button(
             onClick = {
-                jobPreferencesViewModel.updateJobPreferences(
-                    availability = selectedAvailability,
-                    preferredWorkTypes = selectedWorkTypes,
-                    preferredLocations = preferredLocation,
-                    salaryType = selectedSalaryType,
-                    salaryExpectation = salaryAmount,
-                    classificationsOfInterest = selectedClassifications
+                jobPreferencesViewModel.saveJobPreferences(
+                    JobPreferences(
+                        availability = selectedAvailability,
+                        preferredWorkTypes = selectedWorkTypes,
+                        preferredLocations = preferredLocation,
+                        salaryType = selectedSalaryType,
+                        salaryExpectation = salaryAmount,
+                        classificationsOfInterest = selectedClassifications
+                    )
                 )
                 navController.popBackStack()
             },

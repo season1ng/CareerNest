@@ -5,19 +5,18 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
 interface JobPreferencesRepository {
-    suspend fun getJobPreferences(): JobPreferences
-    suspend fun updateJobPreferences(jobPreferences: JobPreferences)
-    fun getJobPreferencesFlow(): StateFlow<JobPreferences>
+    suspend fun saveJobPreferences(userId: String, jobPreferences: JobPreferences)
+    suspend fun loadJobPreferences(userId: String): JobPreferences?
 }
 
 class FakeJobPreferencesRepository : JobPreferencesRepository {
     private val _jobPreferences = MutableStateFlow(JobPreferences())
 
-    override suspend fun getJobPreferences(): JobPreferences = _jobPreferences.value
-
-    override suspend fun updateJobPreferences(jobPreferences: JobPreferences) {
+    override suspend fun saveJobPreferences(userId: String, jobPreferences: JobPreferences) {
         _jobPreferences.value = jobPreferences
     }
 
-    override fun getJobPreferencesFlow(): StateFlow<JobPreferences> = _jobPreferences
+    override suspend fun loadJobPreferences(userId: String): JobPreferences? {
+        return _jobPreferences.value
+    }
 }

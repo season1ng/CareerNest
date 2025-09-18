@@ -9,7 +9,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -19,6 +18,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.example.careernest.ui.viewmodels.employee.UserViewModel
+import com.example.careernest.ui.viewmodels.employee.PersonalInformationViewModel
 
 @Composable
 fun PersonalInformationScreen(
@@ -26,27 +26,24 @@ fun PersonalInformationScreen(
     userViewModel: UserViewModel = viewModel()
 ) {
     val user by userViewModel.user.collectAsState()
+    val personalInfoViewModel: PersonalInformationViewModel = viewModel()
+    val personalUiState by personalInfoViewModel.uiState.collectAsState()
     val isLoading by userViewModel.isLoading.collectAsState()
     val errorMessage by userViewModel.errorMessage.collectAsState()
 
-    var firstName by rememberSaveable { mutableStateOf("") }
-    var lastName by rememberSaveable { mutableStateOf("") }
-    var email by rememberSaveable { mutableStateOf("") }
-    var phoneNumber by rememberSaveable { mutableStateOf("") }
-    var homeLocation by rememberSaveable { mutableStateOf("") }
-
-    LaunchedEffect(user) {
-        firstName = user.firstName
-        lastName = user.lastName
-        email = user.email
-        phoneNumber = user.phoneNumber
-        homeLocation = user.homeLocation
+    // Sync user data into personal info form on first load
+    LaunchedEffect(user.id) {
+        if (user.id.isNotEmpty()) {
+            personalInfoViewModel.updateFirstName(user.firstName)
+            personalInfoViewModel.updateLastName(user.lastName)
+            personalInfoViewModel.updateEmail(user.email)
+            personalInfoViewModel.updatePhoneNumber(user.phoneNumber)
+            personalInfoViewModel.updateHomeLocation(user.homeLocation)
+        }
     }
 
     errorMessage?.let { message ->
         LaunchedEffect(message) {
-            // You can show a snackbar or toast here
-            // For now, we'll just clear the error after showing
             kotlinx.coroutines.delay(3000)
             userViewModel.clearError()
         }
@@ -58,7 +55,6 @@ fun PersonalInformationScreen(
             .background(Color(0xFFF5F5F5))
             .verticalScroll(rememberScrollState())
     ) {
-        // Header with back button
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -110,8 +106,8 @@ fun PersonalInformationScreen(
             // First Name
             PersonalInfoField(
                 label = "First name",
-                value = firstName,
-                onValueChange = { firstName = it },
+                value = personalUiState.firstName,
+                onValueChange = { personalInfoViewModel.updateFirstName(it) },
                 placeholder = "Enter first name",
                 enabled = !isLoading
             )
@@ -119,8 +115,8 @@ fun PersonalInformationScreen(
             // Last Name
             PersonalInfoField(
                 label = "Last Name:",
-                value = lastName,
-                onValueChange = { lastName = it },
+                value = personalUiState.lastName,
+                onValueChange = { personalInfoViewModel.updateLastName(it) },
                 placeholder = "Enter last name",
                 enabled = !isLoading
             )
@@ -128,27 +124,41 @@ fun PersonalInformationScreen(
             // Email
             PersonalInfoField(
                 label = "Email:",
-                value = email,
-                onValueChange = { email = it },
+                value = personalUiState.email,
+                onValueChange = { personalInfoViewModel.updateEmail(it) },
                 placeholder = "Enter email",
                 enabled = !isLoading
             )
+            personalUiState.emailError?.let { error ->
+                Text(
+                    text = error,
+                    color = Color.Red,
+                    fontSize = 12.sp,
+                    modifier = Modifier.padding(start = 8.dp, top = 2.dp)
+                )
+            }
 
-            // Phone Number
             PersonalInfoField(
                 label = "Phone number:",
-                value = phoneNumber,
-                onValueChange = { phoneNumber = it },
+                value = personalUiState.phoneNumber,
+                onValueChange = {
+                    // Remove all non-digit characters
+                    val digits = it.filter { ch -> ch.isDigit() }
+                    val formatted = when {
+                        digits.length > 2 -> digits.substring(0, 2) + "-" + digits.substring(2)
+                        else -> digits
+                    }
+                    personalInfoViewModel.updatePhoneNumber(formatted)
+                },
                 placeholder = "Enter phone number",
                 prefix = "+60",
-                enabled = !isLoading
+                enabled = true
             )
 
-            // Home Location
             PersonalInfoField(
                 label = "Home location:",
-                value = homeLocation,
-                onValueChange = { homeLocation = it },
+                value = personalUiState.homeLocation,
+                onValueChange = { personalInfoViewModel.updateHomeLocation(it) },
                 placeholder = "Enter district or town",
                 enabled = !isLoading
             )
@@ -160,18 +170,17 @@ fun PersonalInformationScreen(
         Button(
             onClick = {
                 userViewModel.updateUser(
-                    firstName = firstName,
-                    lastName = lastName,
-                    email = email,
-                    phoneNumber = phoneNumber,
-                    homeLocation = homeLocation
+                    firstName = personalUiState.firstName,
+                    lastName = personalUiState.lastName,
+                    email = personalUiState.email,
+                    phoneNumber = personalUiState.phoneNumber,
+                    homeLocation = personalUiState.homeLocation
                 )
                 navController.popBackStack()
             },
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 24.dp)
-                .height(56.dp),
+                .padding(horizontal = 24.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = Color(0xFF2E3B82)
             ),

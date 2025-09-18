@@ -47,6 +47,10 @@ import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
 import java.net.URLDecoder
 import java.nio.charset.StandardCharsets
+import androidx.compose.ui.platform.LocalContext
+import com.example.careernest.ui.screens.JobPreferencesViewModelFactory
+import com.example.careernest.ui.screens.ResumeViewModelFactory
+import com.example.careernest.ui.screens.UserViewModelFactory
 
 @Composable
 fun NavGraph(
@@ -57,10 +61,24 @@ fun NavGraph(
 ){
     val authManager = remember { AuthManager() }
     val currentUserId = authManager.getCurrentUserId() ?: authManager.getMockUserId()
-    val userViewModel: UserViewModel = viewModel()
-    val jobPreferencesViewModel: JobPreferencesViewModel = viewModel()
-    val resumeViewModel: ResumeViewModel = viewModel()
-    val educationViewModel: EducationViewModel = viewModel()
+//    val userViewModel: UserViewModel = viewModel()
+//    val jobPreferencesViewModel: JobPreferencesViewModel = viewModel()
+//    val resumeViewModel: ResumeViewModel = viewModel()
+//    val educationViewModel: EducationViewModel = viewModel()
+//fun NavGraph(navController: NavHostController) {
+
+
+    val context = LocalContext.current.applicationContext
+    val userViewModel: UserViewModel = viewModel(factory = UserViewModelFactory(context))
+    val jobPreferencesViewModel: JobPreferencesViewModel = viewModel(factory = JobPreferencesViewModelFactory(context))
+    val resumeViewModel: ResumeViewModel = viewModel(factory = ResumeViewModelFactory(context))
+    val educationViewModel: EducationViewModel = androidx.lifecycle.viewmodel.compose.viewModel(
+        factory = object : androidx.lifecycle.ViewModelProvider.Factory {
+            override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
+                return EducationViewModel(currentUserId) as T
+            }
+        }
+    )
 
     val isUserLoggedIn = Firebase.auth.currentUser != null
 
@@ -291,7 +309,8 @@ fun NavGraph(
                 navController = navController,
                 filePath = filePath,
                 fileName = fileName,
-                fileType = fileType
+                fileType = fileType,
+                resumeViewModel = resumeViewModel
             )
         }
         composable("jobDetail/{jobId}") { backStackEntry ->

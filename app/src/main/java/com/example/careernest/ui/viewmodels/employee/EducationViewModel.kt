@@ -1,14 +1,24 @@
 package com.example.careernest.ui.viewmodels.employee
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.example.careernest.data.model.Education
+import com.example.careernest.data.repository.FirebaseEducationRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import java.util.UUID
 
-class EducationViewModel : ViewModel() {
+class EducationViewModel(
+    private val userId: String,
+    private val repository: FirebaseEducationRepository = FirebaseEducationRepository()
+) : ViewModel() {
+
+    init {
+        loadEducationsFromFirestore()
+    }
 
     private val _educationList = MutableStateFlow<List<Education>>(emptyList())
     val educationList: StateFlow<List<Education>> = _educationList.asStateFlow()
@@ -24,13 +34,23 @@ class EducationViewModel : ViewModel() {
         highlights: String
     ) {
         val newEducation = Education(
-            id = UUID.randomUUID().toString(), // Generate a unique ID
+            id = UUID.randomUUID().toString(),
             courseOrQualification = course,
             institution = institution,
             expectedFinish = finishDate,
             courseHighlights = highlights
         )
-        _educationList.update { currentList -> currentList + newEducation }
+        viewModelScope.launch {
+            repository.addEducation(userId, newEducation)
+            loadEducationsFromFirestore()
+        }
+    }
+
+    fun loadEducationsFromFirestore() {
+        viewModelScope.launch {
+            val educations = repository.getEducations(userId)
+            _educationList.value = educations
+        }
     }
 
     fun updateEducation(
@@ -40,25 +60,23 @@ class EducationViewModel : ViewModel() {
         finishDate: String,
         highlights: String
     ) {
-        _educationList.update { currentList ->
-            currentList.map {
-                if (it.id == id) {
-                    it.copy(
-                        courseOrQualification = course,
-                        institution = institution,
-                        expectedFinish = finishDate,
-                        courseHighlights = highlights
-                    )
-                } else {
-                    it
-                }
-            }
+        val updatedEducation = Education(
+            id = id,
+            courseOrQualification = course,
+            institution = institution,
+            expectedFinish = finishDate,
+            courseHighlights = highlights
+        )
+        viewModelScope.launch {
+            repository.addEducation(userId, updatedEducation) // Overwrites the document in Firestore
+            loadEducationsFromFirestore()
         }
     }
 
     fun deleteEducation(id: String) {
-        _educationList.update { currentList ->
-            currentList.filterNot { it.id == id }
+        viewModelScope.launch {
+            repository.deleteEducation(userId, id)
+            loadEducationsFromFirestore()
         }
     }
 }

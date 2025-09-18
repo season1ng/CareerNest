@@ -8,23 +8,27 @@ import com.example.careernest.data.repository.FirebaseUserRepository
 import com.example.careernest.data.repository.UserRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class UserViewModel(
     private val userRepository: UserRepository = FirebaseUserRepository(),
-    private val authManager: AuthManager = AuthManager()
+    private val authManager: AuthManager
 ) : ViewModel() {
 
     private val _user = MutableStateFlow(User())
-    private val currentUserId = "demo_user_123"
+    private val currentUserId: String = authManager.getCurrentUserId() ?: authManager.getMockUserId()
 
     val user: StateFlow<User> = userRepository.getUserFlow(currentUserId)
 
     private val _isLoading = MutableStateFlow(false)
-    val isLoading: StateFlow<Boolean> = _isLoading
+    val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
 
     private val _errorMessage = MutableStateFlow<String?>(null)
-    val errorMessage: StateFlow<String?> = _errorMessage
+    val errorMessage: StateFlow<String?> = _errorMessage.asStateFlow()
+
+    private val _formState = MutableStateFlow(FormState())
+    val formState: StateFlow<FormState> = _formState.asStateFlow()
 
     init {
         loadUser()
@@ -43,6 +47,33 @@ class UserViewModel(
         }
     }
 
+    fun initializeForm(
+        firstName: String,
+        lastName: String,
+        email: String,
+        phoneNumber: String,
+        homeLocation: String
+    ) {
+        _formState.value = FormState(
+            firstName = firstName,
+            lastName = lastName,
+            email = email,
+            phoneNumber = phoneNumber,
+            homeLocation = homeLocation
+        )
+    }
+
+    fun updateFormField(fieldName: String, value: String) {
+        _formState.value = when (fieldName) {
+            "firstName" -> _formState.value.copy(firstName = value)
+            "lastName" -> _formState.value.copy(lastName = value)
+            "email" -> _formState.value.copy(email = value)
+            "phoneNumber" -> _formState.value.copy(phoneNumber = value)
+            "homeLocation" -> _formState.value.copy(homeLocation = value)
+            else -> _formState.value
+        }
+    }
+
     fun updateUser(
         firstName: String,
         lastName: String,
@@ -55,17 +86,25 @@ class UserViewModel(
             _errorMessage.value = null
 
             try {
-                    val currentUserData = user.value
-                    val updatedUser = currentUserData.copy(
-                        id = currentUserId,
-                        firstName = firstName,
-                        lastName = lastName,
-                        email = email,
-                        phoneNumber = phoneNumber,
-                        homeLocation = homeLocation
-                    )
+                val currentUserData = user.value
+                val updatedUser = currentUserData.copy(
+                    id = currentUserId,
+                    firstName = firstName,
+                    lastName = lastName,
+                    email = email,
+                    phoneNumber = phoneNumber,
+                    homeLocation = homeLocation
+                )
 
-                    userRepository.updateUser(updatedUser)
+                userRepository.updateUser(updatedUser)
+
+                _formState.value = FormState(
+                    firstName = firstName,
+                    lastName = lastName,
+                    email = email,
+                    phoneNumber = phoneNumber,
+                    homeLocation = homeLocation
+                )
             } catch (e: Exception) {
                 _errorMessage.value = "Failed to update user: ${e.message}"
             } finally {
@@ -86,20 +125,28 @@ class UserViewModel(
             _errorMessage.value = null
 
             try {
-                    val newUser = User(
-                        id = currentUserId,
-                        firstName = firstName,
-                        lastName = lastName,
-                        email = email,
-                        phoneNumber = phoneNumber,
-                        homeLocation = homeLocation,
-                        profilePictureUrl = "",
-                        pendingApplications = 0,
-                        successfulApplications = 0,
-                        cancelledApplications = 0
-                    )
+                val newUser = User(
+                    id = currentUserId,
+                    firstName = firstName,
+                    lastName = lastName,
+                    email = email,
+                    phoneNumber = phoneNumber,
+                    homeLocation = homeLocation,
+                    profilePictureUrl = "",
+                    pendingApplications = 0,
+                    successfulApplications = 0,
+                    cancelledApplications = 0
+                )
 
-                    userRepository.createUser(newUser)
+                userRepository.createUser(newUser)
+
+                _formState.value = FormState(
+                    firstName = firstName,
+                    lastName = lastName,
+                    email = email,
+                    phoneNumber = phoneNumber,
+                    homeLocation = homeLocation
+                )
             } catch (e: Exception) {
                 _errorMessage.value = "Failed to create user profile: ${e.message}"
             } finally {
@@ -112,3 +159,11 @@ class UserViewModel(
         _errorMessage.value = null
     }
 }
+
+data class FormState(
+    val firstName: String = "",
+    val lastName: String = "",
+    val email: String = "",
+    val phoneNumber: String = "",
+    val homeLocation: String = ""
+)
