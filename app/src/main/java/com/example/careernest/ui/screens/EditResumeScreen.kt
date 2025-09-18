@@ -10,6 +10,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.Upload
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.*
@@ -29,11 +30,22 @@ import com.example.careernest.utils.FileUtils
 @Composable
 fun EditResumeScreen(
     navController: NavController,
-    resumeViewModel: ResumeViewModel = viewModel()
+    resumeViewModel: ResumeViewModel = androidx.lifecycle.viewmodel.compose.viewModel(factory = ResumeViewModelFactory(LocalContext.current.applicationContext))
 ) {
     val context = LocalContext.current
     val resume by resumeViewModel.resume.collectAsState()
     val isLoading by resumeViewModel.isLoading.collectAsState()
+
+    // Navigate to ResumeScreen after successful upload (robust one-time event)
+    val uploadSuccess by resumeViewModel.uploadSuccess.collectAsState()
+    LaunchedEffect(uploadSuccess) {
+        if (uploadSuccess) {
+            navController.navigate("resume") {
+                popUpTo("edit_resume") { inclusive = true }
+            }
+            resumeViewModel.clearUploadSuccess()
+        }
+    }
 
     val filePickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
@@ -142,6 +154,43 @@ fun EditResumeScreen(
             }
 
             Spacer(modifier = Modifier.height(24.dp))
+
+            // Save button to upload base64 to Firestore (only show if not uploaded yet)
+            if (resume?.isUploaded != true) {
+                Button(
+                    onClick = { resumeViewModel.uploadResumeToCloud() },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp)
+                        .height(56.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFF2E3B82)
+                    ),
+                    shape = RoundedCornerShape(16.dp),
+                    enabled = !isLoading
+                ) {
+                    if (isLoading) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(20.dp),
+                            color = Color.White
+                        )
+                    } else {
+                        Icon(
+                            Icons.Default.CloudUpload,
+                            contentDescription = "Save",
+                            tint = Color.White
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = "Save",
+                            color = Color.White,
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.height(16.dp))
+            }
 
             Button(
                 onClick = { filePickerLauncher.launch("*/*") },

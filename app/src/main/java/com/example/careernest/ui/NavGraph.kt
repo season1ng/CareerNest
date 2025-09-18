@@ -16,14 +16,24 @@ import androidx.lifecycle.viewmodel.CreationExtras
 import com.example.careernest.ui.screens.*
 import java.net.URLDecoder
 import java.nio.charset.StandardCharsets
+import androidx.compose.ui.platform.LocalContext
 
 @Composable
 fun NavGraph(navController: NavHostController) {
 
-    val userViewModel: UserViewModel = viewModel()
-    val jobPreferencesViewModel: JobPreferencesViewModel = viewModel()
-    val resumeViewModel: ResumeViewModel = viewModel()
-    val educationViewModel: EducationViewModel = viewModel()
+
+    val context = LocalContext.current.applicationContext
+    val userViewModel: UserViewModel = viewModel(factory = UserViewModelFactory(context))
+    val jobPreferencesViewModel: JobPreferencesViewModel = viewModel(factory = JobPreferencesViewModelFactory(context))
+    val resumeViewModel: ResumeViewModel = viewModel(factory = ResumeViewModelFactory(context))
+    val userId = com.example.careernest.auth.AuthManager(context).getPersistentUserId()
+    val educationViewModel: EducationViewModel = androidx.lifecycle.viewmodel.compose.viewModel(
+        factory = object : androidx.lifecycle.ViewModelProvider.Factory {
+            override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
+                return com.example.careernest.ui.screens.EducationViewModel(userId) as T
+            }
+        }
+    )
 
     NavHost(navController = navController, startDestination = "job") {
         composable("job") {
@@ -100,7 +110,8 @@ fun NavGraph(navController: NavHostController) {
                 navController = navController,
                 filePath = filePath,
                 fileName = fileName,
-                fileType = fileType
+                fileType = fileType,
+                resumeViewModel = resumeViewModel
             )
         }
         composable("jobDetail/{jobId}") { backStackEntry ->

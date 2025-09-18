@@ -1,47 +1,42 @@
 package com.example.careernest.ui.screens
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.careernest.auth.AuthManager
 import com.example.careernest.data.model.JobPreferences
-import com.example.careernest.data.repository.FakeJobPreferencesRepository
-import com.example.careernest.data.repository.JobPreferencesRepository
+import com.example.careernest.data.repository.FirebaseJobPreferencesRepository
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
 class JobPreferencesViewModel(
-    private val repository: JobPreferencesRepository = FakeJobPreferencesRepository()
+    context: Context
 ) : ViewModel() {
+    private val repository = FirebaseJobPreferencesRepository()
+    private val authManager = AuthManager(context)
+    private val userId = authManager.getPersistentUserId()
 
-    val jobPreferences: StateFlow<JobPreferences> = repository.getJobPreferencesFlow()
+    private val _jobPreferences = MutableStateFlow(JobPreferences())
+    val jobPreferences: StateFlow<JobPreferences> = _jobPreferences
 
     init {
         loadJobPreferences()
     }
 
-    private fun loadJobPreferences() {
+    fun loadJobPreferences() {
         viewModelScope.launch {
-            // Data is already loaded through StateFlow
+            val prefs = repository.loadJobPreferences(userId)
+            if (prefs != null) {
+                _jobPreferences.value = prefs
+            }
         }
     }
 
-    fun updateJobPreferences(
-        availability: String,
-        preferredWorkTypes: Set<String>,
-        preferredLocations: String,
-        salaryType: String,
-        salaryExpectation: String,
-        classificationsOfInterest: Set<String>
-    ) {
+    fun saveJobPreferences(jobPreferences: JobPreferences) {
         viewModelScope.launch {
-            val updatedPreferences = JobPreferences(
-                availability = availability,
-                preferredWorkTypes = preferredWorkTypes,
-                preferredLocations = preferredLocations,
-                salaryType = salaryType,
-                salaryExpectation = salaryExpectation,
-                classificationsOfInterest = classificationsOfInterest
-            )
-            repository.updateJobPreferences(updatedPreferences)
+            repository.saveJobPreferences(userId, jobPreferences)
+            _jobPreferences.value = jobPreferences
         }
     }
 }

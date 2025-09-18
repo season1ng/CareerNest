@@ -19,6 +19,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.foundation.Image
+import android.util.Base64
+import android.graphics.BitmapFactory
+import android.util.Log
+import androidx.compose.runtime.remember
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -78,7 +85,7 @@ fun ProfileScreen(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    // Profile Picture
+                    // Profile Picture (with safe Base64 decode)
                     Box(
                         modifier = Modifier
                             .size(80.dp)
@@ -86,12 +93,33 @@ fun ProfileScreen(
                             .background(Color.White),
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(
-                            Icons.Default.Person,
-                            contentDescription = "Profile",
-                            modifier = Modifier.size(40.dp),
-                            tint = Color(0xFF2E3B82)
-                        )
+                        val profileBitmap: ImageBitmap? = remember(user.profilePictureUrl) {
+                            val base64 = user.profilePictureUrl
+                            if (!base64.isNullOrBlank()) {
+                                try {
+                                    val decodedBytes = Base64.decode(base64, Base64.DEFAULT)
+                                    val bmp = BitmapFactory.decodeByteArray(decodedBytes, 0, decodedBytes.size)
+                                    bmp?.asImageBitmap()
+                                } catch (e: Exception) {
+                                    Log.e("ProfileScreen", "Failed to decode profile picture: ${e.message}")
+                                    null
+                                }
+                            } else null
+                        }
+                        if (profileBitmap != null) {
+                            Image(
+                                bitmap = profileBitmap,
+                                contentDescription = "Profile Picture",
+                                modifier = Modifier.size(80.dp).clip(CircleShape)
+                            )
+                        } else {
+                            Icon(
+                                Icons.Default.Person,
+                                contentDescription = "Profile",
+                                modifier = Modifier.size(40.dp),
+                                tint = Color(0xFF2E3B82)
+                            )
+                        }
                     }
 
                     Spacer(modifier = Modifier.width(16.dp))

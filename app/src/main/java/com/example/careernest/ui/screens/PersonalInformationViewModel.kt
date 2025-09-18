@@ -12,12 +12,15 @@ data class PersonalInfoUiState(
     val phoneNumber: String = "",
     val homeLocation: String = "",
     val isLoading: Boolean = false,
-    val errorMessage: String? = null
+    val errorMessage: String? = null,
+    val emailError: String? = null
 )
 
 class PersonalInformationViewModel : ViewModel() {
     private val _uiState = MutableStateFlow(PersonalInfoUiState())
     val uiState: StateFlow<PersonalInfoUiState> = _uiState
+
+    private val emailRegex = Regex("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$")
 
     fun updateFirstName(firstName: String) {
         _uiState.value = _uiState.value.copy(firstName = firstName)
@@ -28,7 +31,11 @@ class PersonalInformationViewModel : ViewModel() {
     }
 
     fun updateEmail(email: String) {
-        _uiState.value = _uiState.value.copy(email = email)
+        val isValid = emailRegex.matches(email)
+        _uiState.value = _uiState.value.copy(
+            email = email,
+            emailError = if (email.isNotEmpty() && !isValid) "Invalid email format" else null
+        )
     }
 
     fun updatePhoneNumber(phoneNumber: String) {
