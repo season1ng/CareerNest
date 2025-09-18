@@ -29,9 +29,9 @@ fun EmployerBottomNavigationApp(
     navController: NavHostController
 ) {
     val items = listOf(
-        EmployerBottomNavItem("candidates", Icons.Default.People, "Applicants"),
+        EmployerBottomNavItem("myJobs", Icons.Default.Work, "Job Management"),
         EmployerBottomNavItem("chat", Icons.Default.Chat, "Chat"),
-        EmployerBottomNavItem("myJobs", Icons.Default.Work, "Job Management")
+        EmployerBottomNavItem("company_profile", Icons.Default.People, "Profile"),
     )
 
     Scaffold(
