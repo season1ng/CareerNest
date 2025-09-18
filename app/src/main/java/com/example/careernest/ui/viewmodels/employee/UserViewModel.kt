@@ -17,7 +17,7 @@ class UserViewModel(
 ) : ViewModel() {
 
     private val _user = MutableStateFlow(User())
-    private val currentUserId: String = authManager.getCurrentUserId() ?: authManager.getPersistentUserId()
+    private val currentUserId: String = authManager.getCurrentUserId() ?: authManager.getMockUserId()
 
     val user: StateFlow<User> = userRepository.getUserFlow(currentUserId)
 

@@ -23,7 +23,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.ViewModel
 import com.example.careernest.data.model.JobPreferences
 import androidx.navigation.NavController
-import com.example.careernest.ui.viewmodels.JobPreferencesViewModel
 import androidx.compose.ui.platform.LocalContext
 import com.example.careernest.ui.viewmodels.employee.JobPreferencesViewModel
 

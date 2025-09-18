@@ -23,8 +23,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import com.example.careernest.ui.screens.ResumeViewModelFactory
 import com.example.careernest.ui.viewmodels.employee.ResumeViewModel
 import com.example.careernest.utils.FileUtils
 

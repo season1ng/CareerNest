@@ -14,8 +14,8 @@ class JobPreferencesViewModel(
     context: Context
 ) : ViewModel() {
     private val repository = FirebaseJobPreferencesRepository()
-    private val authManager = AuthManager(context)
-    private val userId = authManager.getPersistentUserId()
+    private val authManager = AuthManager()
+    private val userId = authManager.getCurrentUserId() ?: authManager.getMockUserId()
 
     private val _jobPreferences = MutableStateFlow(JobPreferences())
     val jobPreferences: StateFlow<JobPreferences> = _jobPreferences

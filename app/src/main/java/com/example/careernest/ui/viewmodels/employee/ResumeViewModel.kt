@@ -36,7 +36,7 @@ class ResumeViewModel(
     val errorMessage: StateFlow<String?> = _errorMessage.asStateFlow()
 
     private val currentUserId: String
-        get() = authManager.getCurrentUserId() ?: authManager.getPersistentUserId()
+        get() = authManager.getCurrentUserId() ?: authManager.getMockUserId()
 
     init {
         loadUserResume()

@@ -32,7 +32,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.clickable
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
-import com.example.careernest.ui.viewmodels.UserViewModel
+import com.example.careernest.ui.viewmodels.employee.UserViewModel
 
 @Composable
 fun ProfileScreen(

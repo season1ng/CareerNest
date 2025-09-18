@@ -5,11 +5,7 @@ import com.google.firebase.auth.FirebaseUser
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
-
-import android.content.Context
-import android.content.SharedPreferences
-
-class AuthManager(private val context: Context? = null) {
+class AuthManager {
 
     private val auth: FirebaseAuth = FirebaseAuth.getInstance()
 
@@ -36,18 +32,8 @@ class AuthManager(private val context: Context? = null) {
         return auth.currentUser?.email
     }
 
-    // For demo purposes - create a persistent mock user ID
-    fun getPersistentUserId(): String {
-        if (context == null) {
-            // fallback to random if context not provided
-            return "demo_user_${System.currentTimeMillis()}"
-        }
-        val prefs: SharedPreferences = context.getSharedPreferences("user_prefs", Context.MODE_PRIVATE)
-        var userId = prefs.getString("persistent_user_id", null)
-        if (userId == null) {
-            userId = "demo_user_${System.currentTimeMillis()}"
-            prefs.edit().putString("persistent_user_id", userId).apply()
-        }
-        return userId
+    // For demo purposes - create a mock user ID
+    fun getMockUserId(): String {
+        return "demo_user_${System.currentTimeMillis()}"
     }
 }

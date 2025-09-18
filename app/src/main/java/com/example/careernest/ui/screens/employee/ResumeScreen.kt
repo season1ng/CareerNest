@@ -24,6 +24,7 @@ import androidx.navigation.NavController
 import com.example.careernest.ui.viewmodels.employee.ResumeViewModel
 import com.example.careernest.utils.FileUtils
 import androidx.compose.ui.platform.LocalContext
+import com.example.careernest.ui.screens.ResumeViewModelFactory
 
 @Composable
 fun ResumeScreen(
