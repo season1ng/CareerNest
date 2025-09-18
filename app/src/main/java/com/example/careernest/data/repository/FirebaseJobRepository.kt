@@ -5,12 +5,15 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Query
 import kotlinx.coroutines.tasks.await
 import android.util.Log // Don't forget to import Log
+import com.example.careernest.data.model.Candidate
 
 class FirebaseJobRepository(
     private val firestore: FirebaseFirestore // <<--- ACCEPT FIRESTORE HERE
 ) : JobRepository {
     // Use the injected firestore instance
     private val jobsCollection = firestore.collection("jobs")
+    private val candidatesCollection = firestore.collection("candidates") // 👈 Adjust to your structure
+
 
     override suspend fun getJobs(): List<Job> {
         return try {
@@ -105,6 +108,19 @@ class FirebaseJobRepository(
         } catch (e: Exception) {
             Log.e("FirebaseJobRepo", "Error getting job by ID $jobId", e)
             null
+        }
+    }
+    override suspend fun getCandidatesForJob(jobId: String): List<Candidate> {
+        return try {
+            val snapshot = candidatesCollection
+                .whereEqualTo("appliedJobId", jobId) // 👈 Adjust field name to your schema
+                .get()
+                .await()
+
+            snapshot.toObjects(Candidate::class.java)
+        } catch (e: Exception) {
+            Log.e("FirebaseJobRepo", "Error getting candidates for job $jobId", e)
+            emptyList()
         }
     }
 }

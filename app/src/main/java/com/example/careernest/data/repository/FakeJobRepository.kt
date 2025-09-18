@@ -1,9 +1,12 @@
 package com.example.careernest.data.repository
 
+import com.example.careernest.data.model.Candidate
 import com.example.careernest.data.model.Job
 
 class FakeJobRepository : JobRepository {
-    private val jobList = listOf(
+
+    // Make the job list mutable so we can add new jobs
+    private val jobList = mutableListOf(
         Job(
             id = "1",
             companyLogo = "microsoft_logo",
@@ -42,6 +45,9 @@ class FakeJobRepository : JobRepository {
         )
     )
 
+    // Map jobId to list of candidates
+    private val candidatesMap = mutableMapOf<String, MutableList<Candidate>>()
+
     override suspend fun getJobs(): List<Job> = jobList
 
     override suspend fun searchJobs(
@@ -66,10 +72,23 @@ class FakeJobRepository : JobRepository {
     }
 
     override suspend fun addJob(job: Job) {
-        // No-op for fake repo
+        jobList.add(job)
+        candidatesMap[job.id] = mutableListOf()
     }
 
     override suspend fun getJobById(jobId: String): Job? {
         return jobList.find { it.id == jobId }
+    }
+
+    // NEW: get candidates for a specific job
+    override suspend fun getCandidatesForJob(jobId: String): List<Candidate> {
+        return candidatesMap[jobId] ?: emptyList()
+    }
+
+    // Optional helper: add candidates to a job
+    suspend fun addCandidatesToJob(jobId: String, newCandidates: List<Candidate>) {
+        val current = candidatesMap[jobId] ?: mutableListOf()
+        current.addAll(newCandidates)
+        candidatesMap[jobId] = current
     }
 }

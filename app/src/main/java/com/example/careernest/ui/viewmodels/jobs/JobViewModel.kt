@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.careernest.data.model.Candidate
 import com.example.careernest.data.model.Job
 import com.example.careernest.data.repository.CompanyRepository
 import com.example.careernest.data.repository.JobRepository
@@ -295,6 +296,30 @@ class JobViewModel(
                 searchJobs("")
             }
         }
+    }
+    fun postJob(job: Job) {
+        viewModelScope.launch {
+            try {
+                jobRepository.addJob(job)
+                loadInitialJobs() // refresh after adding
+            } catch (e: Exception) {
+                Log.e("JobViewModel", "Failed to post job", e)
+                _uiState.value = _uiState.value.copy(errorMessage = "Failed to post job.")
+            }
+        }
+    }
+
+    // Get candidates for a specific job
+    fun getCandidatesForJob(jobId: String): StateFlow<List<Candidate>> {
+        val candidatesFlow = MutableStateFlow<List<Candidate>>(emptyList())
+        viewModelScope.launch {
+            try {
+                candidatesFlow.value = jobRepository.getCandidatesForJob(jobId)
+            } catch (e: Exception) {
+                Log.e("JobViewModel", "Failed to load candidates", e)
+            }
+        }
+        return candidatesFlow
     }
 
     //USED FOR ADD SAMPLE DATA

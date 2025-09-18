@@ -25,6 +25,7 @@ import com.example.careernest.data.repository.JobRepository
 import com.example.careernest.ui.NavGraph
 import com.example.careernest.ui.theme.CareerNestTheme
 import com.example.careernest.ui.components.BottomNavigationApp
+import com.example.careernest.ui.components.EmployerBottomNavigationApp
 import com.google.firebase.firestore.FirebaseFirestore
 
 class MainActivity : ComponentActivity() {
@@ -62,19 +63,36 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+//@Composable
+//fun JobApp(
+//    // <<--- IMPORTANT CHANGE: JobApp now accepts repositories
+//    jobRepository: JobRepository,
+//    companyRepository: CompanyRepository
+//) {
+//    val navController = rememberNavController()
+//    Surface(color = MaterialTheme.colorScheme.background) {
+//        BottomNavigationApp(
+//            navController = navController,
+//            jobRepository = jobRepository,
+//            companyRepository = companyRepository
+//        )
+//    }
+//}
+
 @Composable
 fun JobApp(
-    // <<--- IMPORTANT CHANGE: JobApp now accepts repositories
     jobRepository: JobRepository,
     companyRepository: CompanyRepository
 ) {
     val navController = rememberNavController()
     Surface(color = MaterialTheme.colorScheme.background) {
-        BottomNavigationApp(
-            navController = navController,
-            jobRepository = jobRepository,
-            companyRepository = companyRepository
-        )
+         BottomNavigationApp(
+             navController = navController,
+             jobRepository = jobRepository,
+             companyRepository = companyRepository
+         )
+
+        EmployerBottomNavigationApp(navController = rememberNavController())
     }
 }
 

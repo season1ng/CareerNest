@@ -4,7 +4,8 @@ import com.example.careernest.data.model.Company
 import com.example.careernest.data.model.Review
 
 class FakeCompanyRepository : CompanyRepository {
-    private val companies = listOf(
+
+    private val companies = mutableListOf(
         Company(
             id = "1",
             name = "Microsoft",
@@ -28,6 +29,33 @@ class FakeCompanyRepository : CompanyRepository {
         )
     )
 
+    private val reviews = mutableListOf(
+        Review(
+            id = "r1",
+            companyId = "1",
+            rating = 5f,
+            title = "Great place to work",
+            content = "I really enjoy the culture and benefits at Microsoft.",
+            reviewerName = "Alice",
+            date = "2025-09-01",
+            pros = "Work-life balance",
+            cons = "Big corporate hierarchy"
+        ),
+        Review(
+            id = "r2",
+            companyId = "2",
+            rating = 4.5f,
+            title = "Innovative environment",
+            content = "Google offers a lot of growth opportunities.",
+            reviewerName = "Bob",
+            date = "2025-09-05",
+            pros = "Innovation, perks",
+            cons = "Competitive pressure"
+        )
+
+
+    )
+
     override suspend fun searchCompanies(query: String): List<Company> {
         return if (query.isBlank()) {
             companies
@@ -43,7 +71,34 @@ class FakeCompanyRepository : CompanyRepository {
     }
 
     override suspend fun getCompanyReviews(companyId: String): List<Review> {
-        // Return sample reviews
-        return emptyList()
+        return reviews.filter { it.companyId == companyId }
+    }
+
+    override suspend fun addCompany(company: Company) {
+        companies.add(company)
+    }
+
+    override suspend fun updateCompany(company: Company) {
+        val index = companies.indexOfFirst { it.id == company.id }
+        if (index != -1) {
+            companies[index] = company
+        }
+    }
+
+    override suspend fun getReviewsForCompany(companyId: String): List<Review> {
+        // Return some fake data for testing
+        return listOf(
+            Review(
+                id = "1",
+                companyId = companyId,
+                title = "Great place to work",
+                content = "Really enjoyed my time here...",
+                rating = 4.0f,
+                reviewerName = "John Doe",
+                pros = "Good work-life balance",
+                cons = "Limited growth opportunities",
+                date = "2024-01-15"
+            )
+        )
     }
 }
