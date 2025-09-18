@@ -1,5 +1,6 @@
 package com.example.careernest
 
+import android.media.ApplicationMediaCapabilities
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -17,9 +18,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation.compose.rememberNavController
+import com.example.careernest.LoginPage.LoginScreen
+import com.example.careernest.data.repository.ApplicationRepository
 import com.example.careernest.data.repository.CompanyRepository
+import com.example.careernest.data.repository.FakeApplicationRepository
 import com.example.careernest.data.repository.FakeCompanyRepository
 import com.example.careernest.data.repository.FakeJobRepository
+import com.example.careernest.data.repository.FirebaseApplicationRepository
+import com.example.careernest.data.repository.FirebaseCompanyRepository
 import com.example.careernest.data.repository.FirebaseJobRepository
 import com.example.careernest.data.repository.JobRepository
 import com.example.careernest.ui.NavGraph
@@ -31,6 +37,7 @@ class MainActivity : ComponentActivity() {
 
     private lateinit var jobRepository: JobRepository
     private lateinit var companyRepository: CompanyRepository
+    private lateinit var applicationRepository: ApplicationRepository
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -38,7 +45,8 @@ class MainActivity : ComponentActivity() {
 
         val firestoreInstance = FirebaseFirestore.getInstance() // Get the Firestore instance
         jobRepository = FirebaseJobRepository(firestoreInstance) // Pass it to your FirebaseJobRepository
-        companyRepository = FakeCompanyRepository() // Keep using FakeCompanyRepository for now
+        companyRepository = FirebaseCompanyRepository(firestoreInstance)
+        applicationRepository = FirebaseApplicationRepository(firestoreInstance)
 
         setContent {
             CareerNestTheme {
@@ -52,9 +60,12 @@ class MainActivity : ComponentActivity() {
                                 .calculateEndPadding(layoutDirection)
                         )
                 ) {
-                    JobApp(
+                    val navController = rememberNavController()
+                    BottomNavigationApp(
+                        navController = navController,
                         jobRepository = jobRepository,
-                        companyRepository = companyRepository
+                        companyRepository = companyRepository,
+                        applicationRepository = applicationRepository
                     )
                 }
             }
@@ -66,14 +77,16 @@ class MainActivity : ComponentActivity() {
 fun JobApp(
     // <<--- IMPORTANT CHANGE: JobApp now accepts repositories
     jobRepository: JobRepository,
-    companyRepository: CompanyRepository
+    companyRepository: CompanyRepository,
+    applicationRepository: ApplicationRepository
 ) {
-    val navController = rememberNavController()
     Surface(color = MaterialTheme.colorScheme.background) {
+        val navController = rememberNavController()
         BottomNavigationApp(
             navController = navController,
             jobRepository = jobRepository,
-            companyRepository = companyRepository
+            companyRepository = companyRepository,
+            applicationRepository = applicationRepository
         )
     }
 }
@@ -86,7 +99,8 @@ fun JobAppCompactPreview() {
             // For preview, you'd typically provide fake implementations
             JobApp(
                 jobRepository = FakeJobRepository(),       // Use Fake for preview
-                companyRepository = FakeCompanyRepository() // Use Fake for preview
+                companyRepository = FakeCompanyRepository(), // Use Fake for preview
+                applicationRepository = FakeApplicationRepository()
             )
         }
     }

@@ -1,4 +1,4 @@
-package com.example.careernest.ui.screens
+package com.example.careernest.ui.screens.employee
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.careernest.data.model.Education
-import com.example.careernest.ui.viewmodels.EducationViewModel
+import com.example.careernest.ui.viewmodels.employee.EducationViewModel
 
 @Composable
 fun EducationBackgroundScreen(

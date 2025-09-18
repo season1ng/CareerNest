@@ -1,4 +1,4 @@
-package com.example.careernest.ui.screens
+package com.example.careernest.ui.screens.employee
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import com.example.careernest.ui.viewmodels.employee.UserViewModel
 import com.example.careernest.ui.viewmodels.PersonalInformationViewModel
 import com.example.careernest.ui.viewmodels.UserViewModel
 

@@ -1,4 +1,4 @@
-package com.example.careernest.ui.screens
+package com.example.careernest.ui.screens.employee
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
@@ -25,6 +25,7 @@ import com.example.careernest.data.model.JobPreferences
 import androidx.navigation.NavController
 import com.example.careernest.ui.viewmodels.JobPreferencesViewModel
 import androidx.compose.ui.platform.LocalContext
+import com.example.careernest.ui.viewmodels.employee.JobPreferencesViewModel
 
 @Composable
 fun JobPreferencesScreen(
