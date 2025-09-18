@@ -29,6 +29,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
 import com.example.careernest.data.model.Job
 
 @Composable
@@ -59,11 +60,15 @@ fun JobCard(job: Job, onApplyClick: () -> Unit) {
                 // Placeholder Logo
                 Box(
                     modifier = Modifier
-                        .size(48.dp)
+                        .size(65.dp)
                         .background(Color.White),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text("M") // Example logo text
+                    AsyncImage(
+                        model = job.companyLogo,
+                        contentDescription = "Company Logo",
+                        modifier = Modifier.size(65.dp) // shrink image inside the box
+                    )
                 }
 
                 Spacer(modifier = Modifier.width(12.dp))

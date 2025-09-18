@@ -1,5 +1,6 @@
 package com.example.careernest.ui.screens.jobs
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -44,6 +45,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
+import coil.compose.AsyncImage
 import com.example.careernest.ui.viewmodels.jobs.JobViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -122,7 +124,21 @@ fun JobDetailScreen(
                 Column(
                     modifier = Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState())
                 ) {
-                    Text(job.companyName, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                    Row (verticalAlignment = Alignment.CenterVertically){
+                        Box(
+                            modifier = Modifier
+                                .size(65.dp)
+                                .background(Color.White),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            AsyncImage(
+                                model = job.companyLogo,
+                                contentDescription = "Company Logo",
+                                modifier = Modifier.size(65.dp) // shrink image inside the box
+                            )
+                        }
+                        Text(job.companyName, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+                    }
                     Text(job.title, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                     IconText(
                         icon = Icons.Default.LocationOn,
