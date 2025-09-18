@@ -25,7 +25,10 @@ fun CompanyCard(company: Company, onViewClick: () -> Unit) {
             .fillMaxWidth()
             .height(200.dp),
         shape = MaterialTheme.shapes.medium,
-        elevation = CardDefaults.cardElevation(4.dp)
+        elevation = CardDefaults.cardElevation(4.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface
+        )
     ) {
         Column(
             modifier = Modifier

@@ -102,22 +102,12 @@ fun BottomNavigationApp(
                             icon = {
                                 Icon(
                                     imageVector = item.icon,
-                                    contentDescription = item.label,
-                                    tint = if (currentDestination?.hierarchy?.any { it.route == item.route } == true) {
-                                        Color.White
-                                    } else {
-                                        Color.Gray
-                                    }
+                                    contentDescription = item.label
                                 )
                             },
                             label = {
                                 Text(
-                                    text = item.label,
-                                    color = if (currentDestination?.hierarchy?.any { it.route == item.route } == true) {
-                                        Color.White
-                                    } else {
-                                        Color.Gray
-                                    }
+                                    text = item.label
                                 )
                             },
                             selected = currentDestination?.hierarchy?.any { it.route == item.route } == true,
@@ -131,9 +121,9 @@ fun BottomNavigationApp(
                                 }
                             },
                             colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = Color.White,
+                                selectedIconColor = MaterialTheme.colorScheme.surfaceDim,
                                 unselectedIconColor = Color.Gray,
-                                selectedTextColor = Color.White,
+                                selectedTextColor = MaterialTheme.colorScheme.surfaceDim,
                                 unselectedTextColor = Color.Gray,
                                 indicatorColor = Color.Transparent
                             )

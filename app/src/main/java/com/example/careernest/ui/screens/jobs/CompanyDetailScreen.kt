@@ -11,6 +11,7 @@ import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -25,6 +26,7 @@ import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import com.example.careernest.data.model.Company
 import com.example.careernest.data.model.Job
+import com.example.careernest.ui.JobCard
 import com.example.careernest.ui.viewmodels.jobs.JobViewModel
 
 enum class CompanyTab {
@@ -39,7 +41,7 @@ fun CompanyDetailScreen(
     companyId: String
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    var selectedTab by remember { mutableStateOf(CompanyTab.JOBS) }
+    var selectedTab by rememberSaveable { mutableStateOf(CompanyTab.JOBS) }
 
     // Get company and filtered jobs
     val company = uiState.companies.find { it.id == companyId }
@@ -123,7 +125,7 @@ fun CompanyDetailScreen(
                             text = company.name,
                             style = MaterialTheme.typography.headlineMedium,
                             fontWeight = FontWeight.Bold,
-                            color = Color.White,
+                            color = MaterialTheme.colorScheme.onPrimary,
                             textAlign = TextAlign.Center
                         )
 
@@ -136,7 +138,7 @@ fun CompanyDetailScreen(
                             Text(
                                 text = "4.2", // Replace with actual rating
                                 style = MaterialTheme.typography.bodyLarge,
-                                color = Color.White,
+                                color = MaterialTheme.colorScheme.onPrimary,
                                 fontWeight = FontWeight.Medium
                             )
                             Spacer(modifier = Modifier.width(4.dp))
@@ -150,7 +152,7 @@ fun CompanyDetailScreen(
                             Text(
                                 text = "(${company.reviewCount} reviews)", // Or actual review count
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = Color.White.copy(alpha = 0.8f)
+                                color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f)
                             )
                         }
                     }
@@ -207,7 +209,7 @@ fun CompanyDetailScreen(
                                     style = MaterialTheme.typography.titleLarge,
                                     fontWeight = FontWeight.Bold
                                 )
-                                Spacer(modifier = Modifier.height(12.dp))
+                                Spacer(modifier = Modifier.height(5.dp))
                                 Text(
                                     text = company.description,
                                     style = MaterialTheme.typography.bodyLarge,
@@ -215,13 +217,25 @@ fun CompanyDetailScreen(
                                 )
                                 Spacer(modifier = Modifier.height(16.dp))
                                 Text(
-                                    text = "Industry: ${company.industry}",
+                                    text = "Industry",
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.Medium
+                                )
+                                Spacer(modifier = Modifier.height(5.dp))
+                                Text(
+                                    text = company.industry,
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.Medium
                                 )
-                                Spacer(modifier = Modifier.height(8.dp))
+                                Spacer(modifier = Modifier.height(16.dp))
                                 Text(
-                                    text = "Location: ${company.location}",
+                                    text = "Location",
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.Medium
+                                )
+                                Spacer(modifier = Modifier.height(5.dp))
+                                Text(
+                                    text = company.location,
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.Medium
                                 )
@@ -249,7 +263,7 @@ fun CompanyDetailScreen(
                         }
                     } else {
                         items(companyJobs) { job ->
-                            CompanyJobCard(
+                            JobCard(
                                 job = job,
                                 onApplyClick = {
                                     viewModel.selectJob(job)
@@ -257,6 +271,7 @@ fun CompanyDetailScreen(
                                 },
                                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
                             )
+                            Spacer(Modifier.height(20.dp))
                         }
                     }
                 }
@@ -285,86 +300,4 @@ fun CompanyDetailScreen(
             }
         }
     }
-}
-
-@Composable
-fun CompanyJobCard(
-    job: Job,
-    onApplyClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFFF5F5F5))
-    ) {
-        Column(
-            modifier = Modifier.padding(20.dp)
-        ) {
-            Text(
-                text = job.title,
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Text(
-                text = job.location,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // Job requirements/description preview
-            Text(
-                text = job.description.take(100) + if (job.description.length > 100) "..." else "",
-                style = MaterialTheme.typography.bodyMedium,
-                lineHeight = 20.sp
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Job type and salary info
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column {
-                    Text(
-                        text = job.type,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.Medium
-                    )
-                    if (job.maxSalary != null && job.minSalary != null) {
-                        Text(
-                            text = "RM ${job.minSalary} - ${job.maxSalary}/month",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-
-                Button(
-                    onClick = onApplyClick,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary
-                    ),
-                    shape = RoundedCornerShape(20.dp),
-                    modifier = Modifier.height(36.dp)
-                ) {
-                    Text(
-                        "Apply",
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Medium
-                    )
-                }
-            }
-        }
-    }
-
-    Spacer(modifier = Modifier.height(12.dp))
 }

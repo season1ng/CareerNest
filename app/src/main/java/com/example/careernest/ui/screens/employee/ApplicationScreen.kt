@@ -45,21 +45,19 @@ fun ApplicationScreen(
                     IconButton(onClick = { navController.popBackStack() }) {
                         Icon(Icons.Default.ArrowBack, contentDescription = "Back")
                     }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
+                }
             )
-        },
-        containerColor = Color(0xFFF5F5F5)
+        }
     ) { paddingValues ->
         Column(modifier = Modifier.padding(paddingValues)) {
             TabRow(
                 selectedTabIndex = selectedTabIndex,
                 containerColor = Color.Transparent,
-                contentColor = Color(0xFF2E3B82),
+                contentColor = MaterialTheme.colorScheme.primary,
                 indicator = { tabPositions ->
                     TabRowDefaults.Indicator(
                         Modifier.tabIndicatorOffset(tabPositions[selectedTabIndex]),
-                        color = Color(0xFF2E3B82),
+                        color = MaterialTheme.colorScheme.primary,
                         height = 3.dp
                     )
                 }
@@ -149,9 +147,9 @@ fun ApplicationItem(application: Application, job: Job) {
                     fontWeight = FontWeight.Bold
                 )
                 Spacer(Modifier.height(4.dp))
-                Text(text = job.location, fontSize = 14.sp, color = Color.Gray)
+                Text(text = job.location, fontSize = 14.sp, color = MaterialTheme.colorScheme.primary)
                 Spacer(Modifier.height(4.dp))
-                Text(text = job.workHours.toString() + " hours", fontSize = 14.sp, color = Color.Gray)
+                Text(text = job.workHours.toString() + " hours / day", fontSize = 14.sp, color = MaterialTheme.colorScheme.primary)
                 Spacer(Modifier.height(8.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -159,10 +157,10 @@ fun ApplicationItem(application: Application, job: Job) {
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        text = "${job.minSalary} - ${job.maxSalary}",
+                        text = "RM${job.minSalary} - ${job.maxSalary}",
                         fontSize = 16.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = Color(0xFF2E3B82)
+                        color = MaterialTheme.colorScheme.primary
                     )
 
                     when (application.status) {

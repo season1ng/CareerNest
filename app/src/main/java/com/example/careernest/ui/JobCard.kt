@@ -33,12 +33,9 @@ import coil.compose.AsyncImage
 import com.example.careernest.data.model.Job
 
 @Composable
-fun JobCard(job: Job, onApplyClick: () -> Unit) {
+fun JobCard(job: Job, onApplyClick: () -> Unit, modifier: Modifier = Modifier) {
     Card(
-        modifier = Modifier
-            .padding(8.dp)
-            .fillMaxWidth()
-            .height(250.dp), // fixed height so halves look balanced
+        modifier = modifier.fillMaxWidth(), // fixed height so halves look balanced
         shape = MaterialTheme.shapes.medium,
         elevation = CardDefaults.cardElevation(4.dp),
         colors = CardDefaults.cardColors(
