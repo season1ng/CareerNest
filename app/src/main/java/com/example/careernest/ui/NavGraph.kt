@@ -9,8 +9,7 @@ import androidx.navigation.NavType
 import androidx.navigation.navArgument
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.careernest.ui.screens.ChatScreenKS
-import com.example.careernest.ui.screens.ProfileScreen
-import com.example.careernest.ui.screens.ChatScreen
+import com.example.careernest.chatmodule.ChatScreen
 import com.example.careernest.ui.screens.employee.ProfileScreen
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -24,6 +23,7 @@ import com.example.careernest.chatmodule.ChatsScreen
 import com.example.careernest.data.repository.CompanyRepository
 import com.example.careernest.data.repository.JobRepository
 import com.example.careernest.data.repository.ApplicationRepository
+import com.example.careernest.ui.screens.ForgotPasswordScreen
 import com.example.careernest.ui.screens.jobs.ApplicationFormScreen
 import com.example.careernest.ui.screens.jobs.JobDetailScreen
 import com.example.careernest.ui.screens.jobs.JobScreen
