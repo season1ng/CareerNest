@@ -22,8 +22,10 @@ import com.example.careernest.auth.AuthManager
 import com.example.careernest.chatmodule.ChatScreen
 import com.example.careernest.chatmodule.ChatViewModel
 import com.example.careernest.chatmodule.ChatsScreen
+import com.example.careernest.companyProfile.CompanyDetailScreen
 import com.example.careernest.data.repository.CompanyRepository
 import com.example.careernest.data.repository.JobRepository
+import com.example.careernest.companyProfile.CompanyDetailScreen
 import com.example.careernest.data.repository.ApplicationRepository
 import com.example.careernest.ui.screens.ForgotPasswordScreen
 import com.example.careernest.ui.screens.jobs.ApplicationFormScreen
@@ -91,12 +93,20 @@ fun NavGraph(
                     }
                 }
             )
-            JobScreen(navController = navController, viewModel = viewModel)
+            JobScreen(navController = navController, viewModel = viewModel, onCompanyClicked = { companyId ->
+                navController.navigate("companyDetail/$companyId")})
 
         }
 //        composable("chat") {
 //            ChatScreen(navController = navController)
 //        }
+        composable("companyDetail/{companyId}") { backStackEntry ->
+            // Now you can extract the value that was passed into this placeholder.
+            val companyId = backStackEntry.arguments?.getString("companyId") ?: ""
+
+            // Call your screen with the extracted ID.
+            CompanyDetailScreen(companyId = companyId, navController = navController)
+        }
         composable("chat") {
             ChatsScreen(
                 onChatClicked = { chatId ->

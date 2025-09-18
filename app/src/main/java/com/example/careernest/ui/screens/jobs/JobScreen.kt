@@ -33,11 +33,14 @@ enum class SearchMode {
     JOB, COMPANY
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun JobScreen(
     navController: NavController,
-    viewModel: JobViewModel = viewModel()
+    viewModel: JobViewModel = viewModel(),
+    onCompanyClicked: (companyId: String) -> Unit
 ) {
+
     val uiState by viewModel.uiState.collectAsState()
     var showFilters by rememberSaveable { mutableStateOf(false) }
     // Use ViewModel's searchMode instead of local state
@@ -301,7 +304,7 @@ fun JobScreen(
                             CompanyCard(
                                 company = company,
                                 onViewClick = {
-                                    // Navigate to company details
+                                    onCompanyClicked(company.id)
                                 }
                             )
                             Spacer(Modifier.height(20.dp))
