@@ -28,8 +28,8 @@ import com.example.careernest.ui.viewmodels.employer.CompanyViewModelFactory
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CompanyProfileScreen(
+
     companyId: String,
-    onBack: () -> Unit = {},
     onEditProfile: (() -> Unit)? = null,
     companyViewModel: CompanyViewModel = viewModel(
         factory = CompanyViewModelFactory(FakeCompanyRepository())
@@ -47,22 +47,7 @@ fun CompanyProfileScreen(
         println("Company loaded: $company")
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Company Detail") },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back")
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.White,
-                    titleContentColor = Color.Black
-                )
-            )
-        }
-    ) { padding ->
+    Scaffold { padding ->
         company?.let { c ->
             Column(
                 modifier = Modifier

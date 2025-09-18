@@ -34,11 +34,9 @@ import com.example.careernest.ui.viewmodels.employer.CompanyViewModelFactory
 @Composable
 fun CompanyDashboardScreen(
     onJobClick: (Job) -> Unit,
-    onViewProfile: () -> Unit,
     onAddJob: () -> Unit,
     onViewApplicants: (String) -> Unit,
     onViewMatchedEmployees: () -> Unit,
-    onViewReviews: () -> Unit,
     jobViewModel: JobViewModel = viewModel(
         factory = JobViewModelFactory(
             jobRepository = FakeJobRepository(),
@@ -53,124 +51,70 @@ fun CompanyDashboardScreen(
     val company by companyViewModel.company.collectAsState()
     var selectedTab by remember { mutableStateOf(0) }
 
-    // Load company data and jobs for that company
     LaunchedEffect(Unit) {
-        println("Dashboard: Loading company data")
-        companyViewModel.loadCompany("1") // Load Microsoft (ID "1")
+        companyViewModel.loadCompany("1") // TODO: replace with logged-in companyId
     }
-
-    // Load jobs when company data is available
     LaunchedEffect(company) {
-        company?.let { companyData ->
-            println("Dashboard: Loading jobs for company: ${companyData.name}")
-            jobViewModel.loadJobsForCompany(companyData.name)
-        }
-    }
-
-    // Debug: Log the company and jobs state
-    LaunchedEffect(company, uiState.jobs) {
-        println("Dashboard: Company = $company")
-        println("Dashboard: Jobs count = ${uiState.jobs.size}")
-        println("Dashboard: Jobs = ${uiState.jobs}")
+        company?.let { jobViewModel.loadJobsForCompany(it.name) }
     }
 
     Scaffold(
         floatingActionButton = {
-            if (selectedTab == 0) { // Only show FAB on Uploaded Jobs tab
+            if (selectedTab == 0) {
                 FloatingActionButton(
                     onClick = onAddJob,
                     containerColor = Color(0xFF2E3B82)
                 ) {
-                    Icon(
-                        Icons.Default.Add,
-                        contentDescription = "Add Job",
-                        tint = Color.White
-                    )
+                    Icon(Icons.Default.Add, contentDescription = "Add Job", tint = Color.White)
                 }
             }
         }
     ) { padding ->
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
+            modifier = Modifier.fillMaxSize().padding(padding)
         ) {
-            // Company Header - using data from ViewModel
             CompanyHeader(
                 companyName = company?.name ?: "Loading...",
                 rating = company?.rating ?: 0.0f,
-                reviewCount = company?.reviewCount ?: 0,
-                onViewProfile = onViewProfile,
+                reviewCount = company?.reviewCount ?: 0
             )
 
-            // Tab Layout
             TabRow(
                 selectedTabIndex = selectedTab,
                 containerColor = Color.White,
                 contentColor = Color(0xFF2E3B82)
             ) {
-                Tab(
-                    selected = selectedTab == 0,
-                    onClick = { selectedTab = 0 },
-                    text = { Text("Uploaded Jobs") }
-                )
-                Tab(
-                    selected = selectedTab == 1,
-                    onClick = { selectedTab = 1 },
-                    text = { Text("View Applications") }
-                )
-                Tab(
-                    selected = selectedTab == 2,
-                    onClick = { selectedTab = 2 },
-                    text = { Text("Matched Employees") }
-                )
+                Tab(selected = selectedTab == 0, onClick = { selectedTab = 0 }, text = { Text("Uploaded Jobs") })
+                Tab(selected = selectedTab == 1, onClick = { selectedTab = 1 }, text = { Text("View Applications") })
+                Tab(selected = selectedTab == 2, onClick = { selectedTab = 2 }, text = { Text("Matched Employees") })
             }
 
-            // Tab Content
             when (selectedTab) {
-                0 -> UploadedJobsTab(
-                    jobs = uiState.jobs,
-                    isLoading = uiState.isLoading,
-                    errorMessage = uiState.errorMessage,
-                    onJobClick = onJobClick,
-                    onViewApplicants = onViewApplicants
-                )
-                1 -> ApplicationsTab(
-                    onViewApplicants = onViewApplicants,
-                    jobs = uiState.jobs // This will now show only company jobs
-                )
-                2 -> MatchedEmployeesTab(
-                    onViewMatchedEmployees = onViewMatchedEmployees
-                )
+                0 -> UploadedJobsTab(uiState.jobs, uiState.isLoading, uiState.errorMessage, onJobClick, onViewApplicants)
+                1 -> ApplicationsTab(onViewApplicants, uiState.jobs)
+                2 -> MatchedEmployeesTab(onViewMatchedEmployees)
             }
         }
     }
 }
+
 @Composable
 fun CompanyHeader(
     companyName: String,
     rating: Float,
-    reviewCount: Int,
-    onViewProfile: () -> Unit,
+    reviewCount: Int
 ) {
     Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(16.dp),
+        modifier = Modifier.fillMaxWidth().padding(16.dp),
         colors = CardDefaults.cardColors(containerColor = Color(0xFF2E3B82))
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Company Logo
+            // Logo / Icon
             Box(
-                modifier = Modifier
-                    .size(48.dp)
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(Color.White),
+                modifier = Modifier.size(48.dp).clip(RoundedCornerShape(8.dp)).background(Color.White),
                 contentAlignment = Alignment.Center
             ) {
                 when (companyName) {
@@ -210,52 +154,20 @@ fun CompanyHeader(
                 }
             }
 
-            Spacer(modifier = Modifier.width(12.dp))
+            Spacer(Modifier.width(12.dp))
 
-            // Company Info
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = companyName,
-                    color = Color.White,
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold
-                )
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        Icons.Default.Star,
-                        contentDescription = "Rating",
-                        tint = Color(0xFFFFD700),
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        text = "$rating ($reviewCount reviews)",
-                        color = Color.White,
-                        fontSize = 14.sp
-                    )
-                }
-            }
-
-            // UPDATED: Separate View and Edit buttons
             Column {
-                OutlinedButton(
-                    onClick = onViewProfile,
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        contentColor = Color.White
-                    ),
-                    border = ButtonDefaults.outlinedButtonBorder.copy(
-                        brush = androidx.compose.ui.graphics.SolidColor(Color.White)
-                    ),
-                    modifier = Modifier.height(32.dp)
-                ) {
-                    Text("View Profile", fontSize = 10.sp)
+                Text(companyName, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.Star, contentDescription = null, tint = Color(0xFFFFD700), modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text("$rating ($reviewCount reviews)", color = Color.White, fontSize = 14.sp)
                 }
-
-                Spacer(modifier = Modifier.height(4.dp))
             }
         }
     }
 }
+
 @Composable
 fun UploadedJobsTab(
     jobs: List<Job>,
@@ -264,7 +176,15 @@ fun UploadedJobsTab(
     onJobClick: (Job) -> Unit,
     onViewApplicants: (String) -> Unit
 ) {
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = Modifier.fillMaxSize()
+        .padding(16.dp)) {
+        Text(
+            text = "Recent Job Added",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold
+        )
+        Spacer(modifier = Modifier.height(16.dp))
+
         if (isLoading) {
             LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
         }
@@ -400,7 +320,7 @@ fun ApplicationsTab(
             .padding(16.dp)
     ) {
         Text(
-            text = "Recent Job Applications",
+            text = "Recent Job Applications ",
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold
         )
@@ -473,7 +393,7 @@ fun ApplicationsTab(
                                 modifier = Modifier.clickable { onViewApplicants(job.id) }
                             ) {
                                 Text(
-                                    text = "${job.applicationCount} Apply",
+                                    text = " View Apply",
                                     color = Color.White,
                                     style = MaterialTheme.typography.bodySmall,
                                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)

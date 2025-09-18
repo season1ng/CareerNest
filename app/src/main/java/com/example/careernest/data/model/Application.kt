@@ -1,15 +1,9 @@
 package com.example.careernest.data.model
 
-enum class ApplicationStatus {
-    PENDING, SUCCESSFUL, CANCELLED
-}
-
-data class JobApplication(
-    val id: String,
-    val jobName: String,
-    val jobType: String = "Part time",
-    val location: String,
-    val timeRange: String,
-    val salaryRange: String,
-    val status: ApplicationStatus
+data class Application(
+    var id: String = "",
+    val jobId: String = "",          // reference to Job
+    val userId: String = "",         // reference to User
+    val applicationAnswer: String = "", // user's answer
+    val status: ApplicationStatus = ApplicationStatus.PENDING
 )

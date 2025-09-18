@@ -2,38 +2,73 @@ package com.example.careernest.ui.screens.employer
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.careernest.data.model.Candidate
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.careernest.data.model.ApplicationStatus
+import com.example.careernest.data.repository.ExtendedFakeUserRepository
+import com.example.careernest.data.repository.FakeApplicationRepository
+import com.example.careernest.data.repository.FakeJobRepository
+import com.example.careernest.data.repository.FakeUserRepository
+import com.example.careernest.ui.viewmodels.employer.ApplicationWithUserDetails
+import com.example.careernest.ui.viewmodels.employer.ViewApplicantsViewModel
+import com.example.careernest.ui.viewmodels.employer.ViewApplicantsViewModelFactory
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ViewApplicationScreen(
-    candidate: Candidate,
-    onAccept: () -> Unit,
-    onReject: () -> Unit,
-    onBack: () -> Unit = {}
+fun ViewApplicantsScreen(
+    jobId: String,
+    onBackClick: () -> Unit,
+    viewModel: ViewApplicantsViewModel = viewModel(
+        factory = ViewApplicantsViewModelFactory(
+            applicationRepository = FakeApplicationRepository(),
+            jobRepository = FakeJobRepository(),
+            userRepository = ExtendedFakeUserRepository()
+        )
+    )
 ) {
+    val uiState by viewModel.uiState.collectAsState()
+    val filteredApplications by viewModel.filteredApplications.collectAsState()
+
+    LaunchedEffect(jobId) {
+        viewModel.loadApplicationsForJob(jobId)
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Application Details") },
+                title = {
+                    Text(
+                        text = uiState.job?.title ?: "Job Applications",
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
+                    IconButton(onClick = onBackClick) {
                         Icon(Icons.Default.ArrowBack, contentDescription = "Back")
                     }
-                }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color(0xFF2E3B82),
+                    titleContentColor = Color.White,
+                    navigationIconContentColor = Color.White
+                )
             )
         }
     ) { padding ->
@@ -41,94 +76,102 @@ fun ViewApplicationScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // Candidate Header Card
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFF2E3B82)),
-                elevation = CardDefaults.cardElevation(8.dp)
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(20.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    // Profile Picture Placeholder
-                    Box(
-                        modifier = Modifier
-                            .size(64.dp)
-                            .clip(RoundedCornerShape(32.dp))
-                            .background(Color.White),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            Icons.Default.Person,
-                            contentDescription = "Profile",
-                            tint = Color(0xFF2E3B82),
-                            modifier = Modifier.size(32.dp)
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.width(16.dp))
-
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = candidate.name,
-                            color = Color.White,
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Text(
-                            text = candidate.position,
-                            color = Color.White.copy(alpha = 0.9f),
-                            fontSize = 16.sp
-                        )
-                        Text(
-                            text = "${candidate.matchPercentage}% Match",
-                            color = Color(0xFF4CAF50),
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Medium
-                        )
-                    }
-                }
+            // Job Information Header
+            uiState.job?.let { job ->
+                JobInfoHeader(job = job)
             }
 
-            // Details Cards
-            InfoCard(title = "Experience", content = candidate.experience)
-            InfoCard(title = "Skills", content = candidate.skills)
-            InfoCard(title = "Location", content = candidate.location)
-
-            Spacer(modifier = Modifier.weight(1f))
-
-            // Action Buttons
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            // Tab Row for filtering applications
+            TabRow(
+                selectedTabIndex = uiState.selectedTab,
+                containerColor = Color.White,
+                contentColor = Color(0xFF2E3B82)
             ) {
-                OutlinedButton(
-                    onClick = onReject,
-                    modifier = Modifier.weight(1f),
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        contentColor = Color(0xFFF44336)
-                    ),
-                    border = ButtonDefaults.outlinedButtonBorder.copy(
-                        brush = androidx.compose.ui.graphics.SolidColor(Color(0xFFF44336))
-                    )
-                ) {
-                    Text("Reject")
+                Tab(
+                    selected = uiState.selectedTab == 0,
+                    onClick = { viewModel.selectTab(0) },
+                    text = { Text("All (${getTotalApplications(filteredApplications, 0)})") }
+                )
+                Tab(
+                    selected = uiState.selectedTab == 1,
+                    onClick = { viewModel.selectTab(1) },
+                    text = { Text("Pending (${getTotalApplications(filteredApplications, 1)})") }
+                )
+                Tab(
+                    selected = uiState.selectedTab == 2,
+                    onClick = { viewModel.selectTab(2) },
+                    text = { Text("Successful (${getTotalApplications(filteredApplications, 2)})") }
+                )
+                Tab(
+                    selected = uiState.selectedTab == 3,
+                    onClick = { viewModel.selectTab(3) },
+                    text = { Text("Cancelled (${getTotalApplications(filteredApplications, 3)})") }
+                )
+            }
+
+            // Content
+            when {
+                uiState.isLoading -> {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator(color = Color(0xFF2E3B82))
+                    }
                 }
 
-                Button(
-                    onClick = onAccept,
-                    modifier = Modifier.weight(1f),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFF4CAF50)
-                    )
-                ) {
-                    Text("Accept", color = Color.White)
+                uiState.errorMessage != null -> {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(16.dp),
+                        verticalArrangement = Arrangement.Center,
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            text = uiState.errorMessage!!,
+                            color = MaterialTheme.colorScheme.error,
+                            textAlign = TextAlign.Center
+                        )
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Button(
+                            onClick = { viewModel.clearError() },
+                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2E3B82))
+                        ) {
+                            Text("Retry", color = Color.White)
+                        }
+                    }
+                }
+
+                filteredApplications.isEmpty() -> {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "No applications found",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = Color.Gray
+                        )
+                    }
+                }
+
+                else -> {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        items(filteredApplications) { applicationWithDetails ->
+                            ApplicationCard(
+                                applicationWithDetails = applicationWithDetails,
+                                onStatusUpdate = { applicationId, newStatus ->
+                                    viewModel.updateApplicationStatus(applicationId, newStatus)
+                                }
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -136,29 +179,247 @@ fun ViewApplicationScreen(
 }
 
 @Composable
-fun InfoCard(title: String, content: String) {
+fun JobInfoHeader(job: com.example.careernest.data.model.Job) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(16.dp),
         colors = CardDefaults.cardColors(containerColor = Color(0xFFF8F9FA)),
-        elevation = CardDefaults.cardElevation(4.dp)
+        elevation = CardDefaults.cardElevation(2.dp)
     ) {
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp)
+            modifier = Modifier.padding(16.dp)
         ) {
             Text(
-                text = title,
-                style = MaterialTheme.typography.titleSmall,
+                text = job.title,
+                style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
                 color = Color(0xFF2E3B82)
             )
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = content,
+                text = "${job.location} • ${job.type}",
                 style = MaterialTheme.typography.bodyMedium,
-                color = Color.Black
+                color = Color.Gray
             )
+            if (job.department.isNotEmpty()) {
+                Text(
+                    text = job.department,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Color.Gray
+                )
+            }
         }
+    }
+}
+
+@Composable
+fun ApplicationCard(
+    applicationWithDetails: ApplicationWithUserDetails,
+    onStatusUpdate: (String, ApplicationStatus) -> Unit
+) {
+    val application = applicationWithDetails.application
+    val user = applicationWithDetails.user
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        elevation = CardDefaults.cardElevation(4.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        shape = RoundedCornerShape(12.dp)
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp)
+        ) {
+            // User Info Row
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                // Avatar placeholder
+                Box(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .background(
+                            Color(0xFF2E3B82),
+                            RoundedCornerShape(24.dp)
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        Icons.Default.Person,
+                        contentDescription = null,
+                        tint = Color.White,
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
+
+                Spacer(modifier = Modifier.width(12.dp))
+
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "${user?.firstName ?: ""} ${user?.lastName ?: ""}".trim().takeIf { it.isNotEmpty() } ?: "Unknown User",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = user?.email ?: "No email available",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color.Gray
+                    )
+                    if (!user?.phoneNumber.isNullOrEmpty()) {
+                        Text(
+                            text = user?.phoneNumber ?: "",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Color.Gray
+                        )
+                    }
+                    if (!user?.homeLocation.isNullOrEmpty()) {
+                        Text(
+                            text = user?.homeLocation ?: "",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Color.Gray
+                        )
+                    }
+                }
+
+                // Status Badge
+                StatusBadge(status = application.status)
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // Application Answer
+            if (application.applicationAnswer.isNotEmpty()) {
+                Text(
+                    text = "Application Answer:",
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Medium,
+                    color = Color(0xFF2E3B82)
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = application.applicationAnswer,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Color.Black
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+            }
+
+            // User Experience and Stats (if available)
+            user?.let { userData ->
+                if (userData.pendingApplications > 0 || userData.successfulApplications > 0 || userData.cancelledApplications > 0) {
+                    Text(
+                        text = "Application History:",
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Medium,
+                        color = Color(0xFF2E3B82)
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        if (userData.pendingApplications > 0) {
+                            Text(
+                                text = "Pending: ${userData.pendingApplications}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = Color(0xFF856404)
+                            )
+                        }
+                        if (userData.successfulApplications > 0) {
+                            Text(
+                                text = "Successful: ${userData.successfulApplications}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = Color(0xFF155724)
+                            )
+                        }
+                        if (userData.cancelledApplications > 0) {
+                            Text(
+                                text = "Cancelled: ${userData.cancelledApplications}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = Color(0xFF721C24)
+                            )
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(12.dp))
+                }
+            }
+
+            // Action Buttons (only show for PENDING applications)
+            if (application.status == ApplicationStatus.PENDING) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Button(
+                        onClick = {
+                            onStatusUpdate(application.id, ApplicationStatus.SUCCESSFUL)
+                        },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFF4CAF50)
+                        ),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Icon(
+                            Icons.Default.Check,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text("Accept", color = Color.White)
+                    }
+
+                    Button(
+                        onClick = {
+                            onStatusUpdate(application.id, ApplicationStatus.CANCELLED)
+                        },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFFF44336)
+                        ),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Icon(
+                            Icons.Default.Close,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text("Reject", color = Color.White)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun StatusBadge(status: ApplicationStatus) {
+    val (backgroundColor, textColor, text) = when (status) {
+        ApplicationStatus.PENDING -> Triple(Color(0xFFFFF3CD), Color(0xFF856404), "Pending")
+        ApplicationStatus.SUCCESSFUL -> Triple(Color(0xFFD4EDDA), Color(0xFF155724), "Accepted")
+        ApplicationStatus.CANCELLED -> Triple(Color(0xFFF8D7DA), Color(0xFF721C24), "Rejected")
+    }
+
+    Surface(
+        color = backgroundColor,
+        shape = RoundedCornerShape(16.dp)
+    ) {
+        Text(
+            text = text,
+            color = textColor,
+            style = MaterialTheme.typography.bodySmall,
+            fontWeight = FontWeight.Medium,
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+        )
+    }
+}
+
+private fun getTotalApplications(applications: List<ApplicationWithUserDetails>, tabIndex: Int): Int {
+    return when (tabIndex) {
+        0 -> applications.size
+        1 -> applications.count { it.application.status == ApplicationStatus.PENDING }
+        2 -> applications.count { it.application.status == ApplicationStatus.SUCCESSFUL }
+        3 -> applications.count { it.application.status == ApplicationStatus.CANCELLED }
+        else -> 0
     }
 }

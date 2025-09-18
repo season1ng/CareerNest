@@ -86,7 +86,7 @@ class FakeJobRepository : JobRepository {
     }
 
     // Optional helper: add candidates to a job
-    suspend fun addCandidatesToJob(jobId: String, newCandidates: List<Candidate>) {
+    fun addCandidatesToJob(jobId: String, newCandidates: List<Candidate>) {
         val current = candidatesMap[jobId] ?: mutableListOf()
         current.addAll(newCandidates)
         candidatesMap[jobId] = current
