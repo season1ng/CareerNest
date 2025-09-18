@@ -1,4 +1,4 @@
-package com.example.careernest.ui.screens
+package com.example.careernest.ui.screens.jobs
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -26,14 +26,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import com.example.careernest.ui.viewmodels.JobViewModel
+import com.example.careernest.ui.viewmodels.jobs.JobViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ApplicationFormScreen(navController: NavController, jobId: String, viewModel: JobViewModel) {
+fun ApplicationFormScreen(navController: NavController, viewModel: JobViewModel) {
     var answer by rememberSaveable { mutableStateOf("") }
     val uiState by viewModel.uiState.collectAsState()
-    val job = uiState.jobs.find { it.id == jobId }
+    val job = uiState.selectedJob
 
     Scaffold(
         topBar = {
@@ -50,13 +50,17 @@ fun ApplicationFormScreen(navController: NavController, jobId: String, viewModel
             Surface(shadowElevation = 4.dp) {
                 Button(
                     onClick = {
-                        // save/submit the application
-                        println("Submitted for ${job?.title}: $answer")
+                        viewModel.submitApplication(
+                            userId = "demo_user_123", // currentUserId from auth
+                            job = job!!,
+                            answer = answer
+                        )
+                        println("Submitted for ${job.title}: $answer")
                         navController.navigateUp() // go back after submit
                     },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(16.dp)
+                        .padding(top = 16.dp, bottom = 116.dp, start = 16.dp, end = 16.dp)
                 ) {
                     Text("Submit Application")
                 }

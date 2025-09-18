@@ -1,10 +1,14 @@
 package com.example.careernest.data.model
 
+import com.google.firebase.firestore.DocumentId
+
 data class Company(
-    val id: String,
-    val name: String,
-    val rating: Float, // e.g., 4.2
-    val reviewCount: Int,
-    val description: String,
+    @DocumentId
+    var id: String = "",
+
+    val name: String = "",
+    val rating: Double = 0.0,
+    val reviewCount: Int = 0,
+    val description: String = "",
     val logoUrl: String? = null
 )

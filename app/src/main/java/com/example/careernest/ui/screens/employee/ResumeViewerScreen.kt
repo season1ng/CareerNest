@@ -1,8 +1,7 @@
-package com.example.careernest.ui.screens
+package com.example.careernest.ui.screens.employee
 
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape

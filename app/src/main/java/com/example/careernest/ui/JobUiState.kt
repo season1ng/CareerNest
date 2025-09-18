@@ -2,7 +2,7 @@ package com.example.careernest.ui
 
 import com.example.careernest.data.model.Job
 import com.example.careernest.data.model.Company
-import com.example.careernest.ui.screens.SearchMode
+import com.example.careernest.ui.screens.jobs.SearchMode
 
 data class JobUiState(
     val query: String = "",

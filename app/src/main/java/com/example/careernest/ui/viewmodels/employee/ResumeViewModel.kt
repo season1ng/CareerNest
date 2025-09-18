@@ -1,4 +1,4 @@
-package com.example.careernest.ui.viewmodels
+package com.example.careernest.ui.viewmodels.employee
 
 import android.content.Context
 import android.net.Uri
