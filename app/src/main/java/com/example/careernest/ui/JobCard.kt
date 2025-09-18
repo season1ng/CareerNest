@@ -39,7 +39,10 @@ fun JobCard(job: Job, onApplyClick: () -> Unit) {
             .fillMaxWidth()
             .height(250.dp), // fixed height so halves look balanced
         shape = MaterialTheme.shapes.medium,
-        elevation = CardDefaults.cardElevation(4.dp)
+        elevation = CardDefaults.cardElevation(4.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface
+        )
     ) {
         Column(
             modifier = Modifier.fillMaxSize()
