@@ -43,6 +43,8 @@ import com.example.careernest.ui.viewmodels.employee.JobPreferencesViewModel
 import com.example.careernest.ui.viewmodels.jobs.JobViewModel
 import com.example.careernest.ui.viewmodels.employee.ResumeViewModel
 import com.example.careernest.ui.viewmodels.employee.UserViewModel
+import com.google.firebase.Firebase
+import com.google.firebase.auth.auth
 import java.net.URLDecoder
 import java.nio.charset.StandardCharsets
 
@@ -60,7 +62,18 @@ fun NavGraph(
     val resumeViewModel: ResumeViewModel = viewModel()
     val educationViewModel: EducationViewModel = viewModel()
 
-    NavHost(navController = navController, startDestination = "login") {
+    val isUserLoggedIn = Firebase.auth.currentUser != null
+
+    // Dynamically set the start destination based on the login status.
+    val startDestination = if (isUserLoggedIn) {
+        // If logged in, start at the main job screen.
+        "job"
+    } else {
+        // If not logged in, start at the login screen.
+        "login"
+    }
+
+    NavHost(navController = navController, startDestination = startDestination) {
         composable("job") {
             val viewModel: JobViewModel = viewModel(
                 factory = object : ViewModelProvider.Factory {
@@ -167,7 +180,33 @@ fun NavGraph(
             )
         }
         composable("profile") {
-            ProfileScreen(navController = navController, userViewModel = userViewModel)
+            // Both userViewModel and profileViewModel will be created here.
+            // If you haven't defined userViewModel at the NavGraph level, you can
+            // create it here or pass it down from MainActivity.
+            // For simplicity, let's assume it's available.
+
+            // The call to your screen now includes the onSignedOut lambda.
+            ProfileScreen(
+                navController = navController,
+                userViewModel = userViewModel, // Pass the existing userViewModel
+
+                // --- THIS IS THE CRITICAL ADDITION ---
+                // Provide the navigation logic for the onSignedOut event.
+                onSignedOut = {
+                    // This code will execute when the ProfileViewModel signals a sign-out.
+                    navController.navigate("login") {
+                        // This is a powerful command that clears the entire back stack.
+                        // It ensures that after signing out, the user cannot press the
+                        // back button to get back into the protected parts of the app.
+                        popUpTo(navController.graph.startDestinationId) {
+                            inclusive = true
+                        }
+                        // Also ensures that we don't create multiple copies of the login screen
+                        launchSingleTop = true
+                    }
+                }
+                // --- END OF ADDITION ---
+            )
         }
         composable("application") {
             val jobViewModel: JobViewModel = viewModel(
