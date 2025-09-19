@@ -27,7 +27,7 @@ import com.example.careernest.data.repository.ApplicationRepository
 import com.example.careernest.data.repository.CompanyRepository
 import com.example.careernest.data.repository.JobRepository
 import com.example.careernest.data.repository.UserRepository
-import com.example.careernest.ui.NavGraph
+import com.example.careernest.ui.EmployeeNavGraph
 
 data class BottomNavItem(
     val route: String,
@@ -41,7 +41,8 @@ fun BottomNavigationApp(
     jobRepository: JobRepository,
     companyRepository: CompanyRepository,
     applicationRepository: ApplicationRepository,
-    userRepository: UserRepository
+    userRepository: UserRepository,
+    onSignOut: () -> Unit = {}
 ) {
     val items = listOf(
         BottomNavItem("job", Icons.Default.Work, "Jobs"),
@@ -53,15 +54,15 @@ fun BottomNavigationApp(
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
     val routesWithoutNavBar = listOf(
-        "login",
-        "signup",
-        "forgot_password",
-        "employer_dashboard", // Add any employer-specific routes here
-        // Add other routes that shouldn't show nav bar (like detailed screens)
         "jobDetail/{jobId}",
         "applicationForm/{jobId}",
         "resume_viewer/{filePath}/{fileName}/{fileType}",
-        "job_preferences"
+        "job_preferences",
+        "personal_information",
+        "education_background",
+        "add_education",
+        "resume",
+        "edit_resume"
     )
 
     val shouldShowNavBar = routesWithoutNavBar.none { route ->
@@ -79,12 +80,13 @@ fun BottomNavigationApp(
     if (!shouldShowNavBar) {
         // Don't show navigation bar for these screens
         Box(modifier = Modifier.fillMaxSize()) {
-            NavGraph(
+            EmployeeNavGraph(
                 navController = navController,
                 jobRepository = jobRepository,
                 companyRepository = companyRepository,
                 applicationRepository = applicationRepository,
-                userRepository = userRepository
+                userRepository = userRepository,
+                onSignOut = onSignOut
             )
         }
     } else {
@@ -136,12 +138,13 @@ fun BottomNavigationApp(
                 modifier = Modifier
                     .fillMaxSize()
             ) {
-                NavGraph(
+                EmployeeNavGraph(
                     navController = navController,
                     jobRepository = jobRepository,       // <<--- PASS REPOSITORIES TO NAVGRAPH
                     companyRepository = companyRepository, // <<--- PASS REPOSITORIES TO NAVGRAPH
                     applicationRepository = applicationRepository,
-                    userRepository = userRepository
+                    userRepository = userRepository,
+                    onSignOut = onSignOut
                 )
             }
         }

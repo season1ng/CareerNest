@@ -1,8 +1,10 @@
 package com.example.careernest.data.repository
 
+import android.util.Log
 import com.example.careernest.data.model.Application
 import com.example.careernest.data.model.ApplicationStatus
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.tasks.await
 
 class FakeApplicationRepository : ApplicationRepository {
 
@@ -45,5 +47,10 @@ class FakeApplicationRepository : ApplicationRepository {
     override suspend fun hasUserAppliedToJob(userId: String, jobId: String): Boolean {
         delay(200)
         return applications.any { it.userId == userId && it.jobId == jobId }
+    }
+
+    override suspend fun getApplicationsByJobId(jobId: String): List<Application> {
+        delay(200)
+        return applications.filter { it.jobId == jobId }
     }
 }

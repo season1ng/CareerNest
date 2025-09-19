@@ -72,4 +72,8 @@ class FakeJobRepository : JobRepository {
     override suspend fun getJobById(jobId: String): Job? {
         return jobList.find { it.id == jobId }
     }
+
+    override suspend fun getJobsByCompany(companyId: String): List<Job> {
+        return jobList.filter { it.companyName.equals(companyId, ignoreCase = true) }
+    }
 }

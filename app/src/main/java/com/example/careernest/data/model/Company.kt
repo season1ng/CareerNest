@@ -16,5 +16,7 @@ data class Company(
     val location: String = "",
     val industry: String = "",
     val userType: String = "",
-    val phoneNumber: String = ""
+    val phoneNumber: String = "",
+    val founded: String = "",
+    val employeeCount: String = ""
 )

@@ -9,7 +9,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.careernest.ui.screens.ChatScreenKS
 import com.example.careernest.chatmodule.ChatScreen
 import com.example.careernest.ui.screens.employee.ProfileScreen
 import androidx.lifecycle.ViewModel
@@ -19,7 +18,6 @@ import androidx.lifecycle.viewmodel.CreationExtras
 import com.example.careernest.LoginPage.LoginScreen
 import com.example.careernest.LoginPage.SignUpScreen
 import com.example.careernest.auth.AuthManager
-import com.example.careernest.chatmodule.ChatScreen
 import com.example.careernest.chatmodule.ChatViewModel
 import com.example.careernest.chatmodule.ChatsScreen
 import com.example.careernest.data.repository.CompanyRepository
@@ -53,48 +51,33 @@ import com.example.careernest.ui.screens.JobPreferencesViewModelFactory
 import com.example.careernest.ui.screens.ResumeViewModelFactory
 import com.example.careernest.ui.screens.UserViewModelFactory
 import com.example.careernest.ui.screens.jobs.CompanyDetailScreen
+import com.google.firebase.auth.FirebaseAuth
 
 @Composable
-fun NavGraph(
+fun EmployeeNavGraph(
     navController: NavHostController,
     jobRepository: JobRepository,
     companyRepository: CompanyRepository,
     applicationRepository : ApplicationRepository,
-    userRepository: UserRepository
+    userRepository: UserRepository,
+    onSignOut: () -> Unit = {}
 ){
     val authManager = remember { AuthManager() }
     val currentUserId = authManager.getCurrentUserId() ?: authManager.getMockUserId()
-//    val userViewModel: UserViewModel = viewModel()
-//    val jobPreferencesViewModel: JobPreferencesViewModel = viewModel()
-//    val resumeViewModel: ResumeViewModel = viewModel()
-//    val educationViewModel: EducationViewModel = viewModel()
-//fun NavGraph(navController: NavHostController) {
-
 
     val context = LocalContext.current.applicationContext
     val userViewModel: UserViewModel = viewModel(factory = UserViewModelFactory(context))
     val jobPreferencesViewModel: JobPreferencesViewModel = viewModel(factory = JobPreferencesViewModelFactory(context))
     val resumeViewModel: ResumeViewModel = viewModel(factory = ResumeViewModelFactory(context))
-    val educationViewModel: EducationViewModel = androidx.lifecycle.viewmodel.compose.viewModel(
-        factory = object : androidx.lifecycle.ViewModelProvider.Factory {
-            override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
+    val educationViewModel: EducationViewModel = viewModel(
+        factory = object : ViewModelProvider.Factory {
+            override fun <T : ViewModel> create(modelClass: Class<T>): T {
                 return EducationViewModel(currentUserId) as T
             }
         }
     )
 
-    val isUserLoggedIn = Firebase.auth.currentUser != null
-
-    // Dynamically set the start destination based on the login status.
-    val startDestination = if (isUserLoggedIn) {
-        // If logged in, start at the main job screen.
-        "job"
-    } else {
-        // If not logged in, start at the login screen.
-        "login"
-    }
-
-    NavHost(navController = navController, startDestination = startDestination) {
+    NavHost(navController = navController, startDestination = "job") {
         composable("job") {
             val viewModel: JobViewModel = viewModel(
                 factory = object : ViewModelProvider.Factory {
@@ -141,59 +124,6 @@ fun NavGraph(
             )
             ChatScreen(chatViewModel = chatViewModel)
         }
-        composable("login") {
-            // The lambda for onLoginSuccess now receives the userType as a parameter
-            LoginScreen(onLoginSuccess = { userType ->
-
-                // --- THIS IS THE NEW LOGIC ---
-                // Use a 'when' statement to decide where to navigate
-                when (userType) {
-                    "Employee" -> {
-                        navController.navigate("job") {
-                            // This logic is the same: clear the back stack
-                            popUpTo("login") {
-                                inclusive = true
-                            }
-                        }
-                    }
-                    "Employer" -> {
-                        // Navigate to your new destination for employers
-                        navController.navigate("employer_dashboard") { // <-- CHANGE THIS to your actual route
-                            // Use the same logic to clear the back stack
-                            popUpTo("login") {
-                                inclusive = true
-                            }
-                        }
-                    }
-                    // You can add an 'else' block for safety, though it's unlikely to be hit
-                    else -> {
-                        // Handle unexpected user type, maybe navigate to a default screen or log an error
-                        Log.e("NavGraph", "Unknown user type on login: $userType")
-                    }
-                }
-                // --- END OF NEW LOGIC ---
-
-            },
-                onCreateAccountClicked = {
-                    navController.navigate("signup")
-                },
-                onForgotPasswordClicked = {
-                    navController.navigate("forgot_password")
-                }
-            )
-        }
-        composable("signup") {
-            SignUpScreen(
-                onSignUpSuccess = {
-                    // This simply navigates BACK to the previous screen (Login)
-                    navController.popBackStack()
-                },
-                onBackToLoginClicked = {
-                    // This behavior remains the same
-                    navController.popBackStack()
-                }
-            )
-        }
         composable("forgot_password") {
             ForgotPasswordScreen(
                 onBackClicked = {
@@ -215,17 +145,9 @@ fun NavGraph(
                 // --- THIS IS THE CRITICAL ADDITION ---
                 // Provide the navigation logic for the onSignedOut event.
                 onSignedOut = {
-                    // This code will execute when the ProfileViewModel signals a sign-out.
-                    navController.navigate("login") {
-                        // This is a powerful command that clears the entire back stack.
-                        // It ensures that after signing out, the user cannot press the
-                        // back button to get back into the protected parts of the app.
-                        popUpTo(navController.graph.startDestinationId) {
-                            inclusive = true
-                        }
-                        // Also ensures that we don't create multiple copies of the login screen
-                        launchSingleTop = true
-                    }
+                    FirebaseAuth.getInstance().signOut()
+                    onSignOut()
+                    Log.d("EmployeeNavGraph", "User signed out - should navigate to auth")
                 }
                 // --- END OF ADDITION ---
             )

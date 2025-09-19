@@ -5,7 +5,7 @@ import com.example.careernest.data.model.Company
 import com.example.careernest.data.model.Review
 
 class FakeCompanyRepository : CompanyRepository {
-    private val companies = listOf(
+    private val companies = mutableListOf(
         Company(
             id = "1",
             name = "Microsoft",
@@ -44,11 +44,31 @@ class FakeCompanyRepository : CompanyRepository {
     }
 
     override suspend fun getCompanyReviews(companyId: String): List<Review> {
-        // Return sample reviews
-        return emptyList()
+        return listOf(
+            Review(
+                id = "1",
+                companyId = companyId,
+                title = "Great place to work",
+                content = "Really enjoyed my time here...",
+                rating = 4.0,
+                reviewerName = "John Doe"
+            ),
+            Review(
+                id = "2",
+                companyId = companyId,
+                title = "Good work-life balance",
+                content = "Flexible hours and supportive management...",
+                rating = 4.5,
+                reviewerName = "Jane Smith"
+            )
+        )
+    }
+
+    override suspend fun updateCompany(company: Company) : Boolean{
+        TODO("Not yet implemented")
     }
 
     override suspend fun addCompany(company: Company) {
-        // No-op for fake repo
+        companies.add(company)
     }
 }

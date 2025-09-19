@@ -429,5 +429,36 @@ class JobViewModel(
             }
         }
     }
+
+    fun postJob(job: Job) {
+        viewModelScope.launch {
+            try {
+                jobRepository.addJob(job)
+                loadInitialJobs() // refresh after adding
+            } catch (e: Exception) {
+                Log.e("JobViewModel", "Failed to post job", e)
+                _uiState.value = _uiState.value.copy(errorMessage = "Failed to post job.")
+            }
+        }
+    }
+
+    fun loadJobsForCompany(companyId: String) {
+        viewModelScope.launch {
+            try {
+                _uiState.value = _uiState.value.copy(isLoading = true)
+                val jobs = jobRepository.getJobsByCompany(companyId)
+                _uiState.value = _uiState.value.copy(
+                    jobs = jobs,
+                    isLoading = false
+                )
+            } catch (e: Exception) {
+                Log.e("JobViewModel", "Error loading jobs for company: $companyId", e)
+                _uiState.value = _uiState.value.copy(
+                    isLoading = false,
+                    errorMessage = "Failed to load company jobs."
+                )
+            }
+        }
+    }
 }
 

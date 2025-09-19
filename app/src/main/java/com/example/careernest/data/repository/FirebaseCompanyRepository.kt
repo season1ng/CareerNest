@@ -88,7 +88,7 @@ class FirebaseCompanyRepository(
         }
     }
 
-    suspend fun updateCompany(company: Company): Boolean {
+    override suspend fun updateCompany(company: Company): Boolean {
         return try {
             companiesCollection.document(company.id).set(company).await()
             true

@@ -9,4 +9,5 @@ interface CompanyRepository {
     suspend fun addCompany(company: Company)
     suspend fun getCompanyById(id: String): Company?
     suspend fun getCompanyReviews(companyId: String): List<Review>
+    suspend fun updateCompany(company: Company) : Boolean
 }

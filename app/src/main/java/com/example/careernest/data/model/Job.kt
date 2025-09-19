@@ -33,5 +33,8 @@ data class Job(
     @PropertyName("maxSalary") val maxSalary: Int = 0,
     @PropertyName("description") val description: String = "",
     @PropertyName("benefits") val benefits: String = "",
-    @PropertyName("companyId") val companyId: String = ""
+    @PropertyName("companyId") val companyId: String = "",
+    @PropertyName("datePosted") val datePosted: Long = 0,
+    @PropertyName("applicationCount") val applicationCount: Int = 0,
+    @PropertyName("department") val department: String = ""
 ) : Parcelable

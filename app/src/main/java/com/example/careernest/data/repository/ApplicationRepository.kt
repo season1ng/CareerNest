@@ -12,6 +12,7 @@ import com.example.careernest.data.model.Application
 
 interface ApplicationRepository {
     suspend fun getApplicationsByUserId(userId: String): List<Application>
+    suspend fun getApplicationsByJobId(jobId: String): List<Application>
     suspend fun submitApplication(application: Application)
     suspend fun updateApplicationStatus(applicationId: String, status: ApplicationStatus)
     suspend fun getApplicationById(applicationId: String): Application?
@@ -37,6 +38,23 @@ class FirebaseApplicationRepository(
             }
         } catch (e: Exception) {
             Log.e("FirebaseApplicationRepo", "Error getting applications for user $userId", e)
+            emptyList()
+        }
+    }
+
+    override suspend fun getApplicationsByJobId(jobId: String): List<Application> {
+        return try {
+            val snapshot = applicationsCollection
+                .whereEqualTo("jobId", jobId)
+                .get()
+                .await()
+
+            snapshot.documents.mapNotNull { doc ->
+                val application = doc.toObject(Application::class.java)
+                application?.apply { id = doc.id }
+            }
+        } catch (e: Exception) {
+            Log.e("FirebaseApplicationRepo", "Error getting applications for job $jobId", e)
             emptyList()
         }
     }
