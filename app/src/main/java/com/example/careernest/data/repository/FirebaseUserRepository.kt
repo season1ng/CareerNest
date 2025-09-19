@@ -104,4 +104,25 @@ class FirebaseUserRepository(
             throw e
         }
     }
+
+    override suspend fun getUsersByIds(userIds: List<String>): List<User> {
+        // Firestore 'in' queries are limited to 30 items per query.
+        // If the provided list is empty, return an empty list immediately to avoid a Firebase error.
+        if (userIds.isEmpty()) {
+            return emptyList()
+        }
+
+        return try {
+            Log.d("FirebaseUserRepo", "Getting users by IDs: $userIds")
+            // Use the 'whereIn' operator to fetch all documents where the 'id' field
+            // is present in the provided list of userIds.
+            val snapshot = usersRef.whereIn("id", userIds).get().await()
+            val users = snapshot.toObjects(User::class.java)
+            Log.d("FirebaseUserRepo", "Retrieved ${users.size} users")
+            users
+        } catch (e: Exception) {
+            Log.e("FirebaseUserRepo", "Error getting users by IDs: ${e.message}", e)
+            emptyList() // Return an empty list on failure
+        }
+    }
 }

@@ -1,8 +1,10 @@
 package com.example.careernest.ui
 
+import JobViewModelFactory
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -11,7 +13,20 @@ import androidx.navigation.navArgument
 import com.example.careernest.auth.AuthManager
 import com.example.careernest.chatmodule.ChatScreen
 import com.example.careernest.chatmodule.ChatsScreen
+import com.example.careernest.data.repository.FirebaseApplicationRepository
+import com.example.careernest.data.repository.FirebaseCompanyRepository
+import com.example.careernest.data.repository.FirebaseJobRepository
+import com.example.careernest.data.repository.FirebaseUserRepository
 import com.example.careernest.ui.screens.employer.*
+import com.example.careernest.ui.viewmodels.employer.CompanyViewModel
+import com.example.careernest.ui.viewmodels.employer.CompanyViewModelFactory
+import com.example.careernest.ui.viewmodels.employer.JobMatchedApplicantsViewModel
+import com.example.careernest.ui.viewmodels.employer.JobMatchedApplicantsViewModelFactory
+import com.example.careernest.ui.viewmodels.employer.JobSelectionViewModel
+import com.example.careernest.ui.viewmodels.employer.JobSelectionViewModelFactory
+import com.example.careernest.ui.viewmodels.jobs.JobViewModel
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
 
 @Composable
 fun EmployerNavGraph(
@@ -43,21 +58,49 @@ fun EmployerNavGraph(
 
         // ✅ Job Management Tab
         composable("myJobs") {
+            val jobViewModel: JobViewModel = viewModel(
+                factory  = JobViewModelFactory(
+                        jobRepository = FirebaseJobRepository(FirebaseFirestore.getInstance()),
+                        companyRepository = FirebaseCompanyRepository(FirebaseFirestore.getInstance()),
+                        applicationRepository = FirebaseApplicationRepository(FirebaseFirestore.getInstance()),
+                        userRepository = FirebaseUserRepository(FirebaseFirestore.getInstance())
+                    )
+                )
+            val companyViewModel: CompanyViewModel = viewModel(
+                factory = CompanyViewModelFactory(FirebaseCompanyRepository(FirebaseFirestore.getInstance()))
+            )
+            val matchedApplicantsViewModel: JobMatchedApplicantsViewModel = viewModel(
+                factory = JobMatchedApplicantsViewModelFactory(
+                    applicationRepository = FirebaseApplicationRepository(FirebaseFirestore.getInstance()),
+                    jobRepository = FirebaseJobRepository(FirebaseFirestore.getInstance()),
+                    userRepository = FirebaseUserRepository(FirebaseFirestore.getInstance())
+                )
+            )
             CompanyDashboardScreen(
                 onJobClick = { job -> navController.navigate("applicants/${job.id}") },
                 onAddJob = { navController.navigate("addJob") },
                 onViewApplicants = { jobId -> navController.navigate("applicants/$jobId") },
                 onJobSelected = { jobId -> navController.navigate("jobMatchedApplicants/$jobId") },
-                currentUserId
+                jobViewModel = jobViewModel,
+                companyViewModel = companyViewModel,
+                matchedApplicantsViewModel = matchedApplicantsViewModel,
+                currentUserId = currentUserId
             )
         }
 
         // ✅ Profile Tab now loads company profile
         composable("company_profile") {
+            val companyViewModel: CompanyViewModel = viewModel(
+                factory = CompanyViewModelFactory(FirebaseCompanyRepository(FirebaseFirestore.getInstance()))
+            )
             CompanyProfileScreen(
                 companyId = currentUserId, // TODO: pass logged-in companyId dynamically
                 onEditProfile = { navController.navigate("edit_profile/{$currentUserId}") },
-                onSignOut = onSignOut
+                onSignedOut = {
+                    FirebaseAuth.getInstance().signOut()
+                    onSignOut()
+                },
+                companyViewModel = companyViewModel
             )
         }
 
@@ -100,12 +143,20 @@ fun EmployerNavGraph(
 
         // ✅ NEW: Job Selection for Matching - Select which job to view matched applicants for
         composable("jobSelection") {
+            val viewModel: JobSelectionViewModel = viewModel(
+                factory = JobSelectionViewModelFactory(
+                    // Pass in your REAL repositories here, not the fakes.
+                    jobRepository = FirebaseJobRepository(FirebaseFirestore.getInstance()),
+                    applicationRepository = FirebaseApplicationRepository(FirebaseFirestore.getInstance())
+                )
+            )
             JobSelectionScreen(
                 employerId = "1", // TODO: pass logged-in employerId dynamically
                 onBackClick = { navController.popBackStack() },
                 onJobSelected = { jobId ->
                     navController.navigate("jobMatchedApplicants/$jobId")
-                }
+                },
+                viewModel = viewModel
             )
         }
 

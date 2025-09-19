@@ -58,6 +58,8 @@ fun LoginScreen(
     ) {
         Column(
             modifier = Modifier.fillMaxSize()
+                .navigationBarsPadding()
+                .imePadding()
         ) {
             // Top blue bar
             Box(

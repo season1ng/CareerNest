@@ -1,5 +1,6 @@
 package com.example.careernest.ui.viewmodels.employer
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.careernest.data.model.Company
@@ -26,7 +27,7 @@ data class EditProfileUiState(
     val errorMessage: String? = null
 )
 
-class CompanyViewModel(private val repository: CompanyRepository) : ViewModel() {
+class CompanyViewModel(private val repository: CompanyRepository, private val savedStateHandle: SavedStateHandle) : ViewModel() {
 
     // --- Original state for displaying profiles (Keep this for other screens) ---
     private val _company = MutableStateFlow<Company?>(null)
@@ -35,9 +36,23 @@ class CompanyViewModel(private val repository: CompanyRepository) : ViewModel() 
     private val _reviews = MutableStateFlow<List<Review>>(emptyList())
     val reviews: StateFlow<List<Review>> = _reviews.asStateFlow()
 
+    private val _originalCompany = MutableStateFlow<Company?>(null)
     // --- State for the edit screen ---
-    private val _editProfileUiState = MutableStateFlow(EditProfileUiState())
-    val editProfileUiState: StateFlow<EditProfileUiState> = _editProfileUiState.asStateFlow()
+    private val _editProfileUiState = MutableStateFlow(
+        // ** THE "READ" STEP **
+        // Initialize state by READING from the SavedStateHandle.
+        // If a value exists, use it. Otherwise, use a default empty string.
+        EditProfileUiState(
+            name = savedStateHandle.get<String>("name") ?: "",
+            description = savedStateHandle.get<String>("description") ?: "",
+            industry = savedStateHandle.get<String>("industry") ?: "",
+            location = savedStateHandle.get<String>("location") ?: "",
+            founded = savedStateHandle.get<String>("founded") ?: "",
+            employeeCount = savedStateHandle.get<String>("employeeCount") ?: "",
+            specialties = savedStateHandle.get<String>("specialties") ?: ""
+        )
+    )
+    val editProfileUiState = _editProfileUiState.asStateFlow()
 
     private var companyIdForEdit: String? = null // To remember which company we are editing
 
@@ -67,32 +82,26 @@ class CompanyViewModel(private val repository: CompanyRepository) : ViewModel() 
 
     // --- Updated loadProfileForEditing to include all fields ---
     fun loadProfileForEditing(companyId: String) {
-        companyIdForEdit = companyId
-        _editProfileUiState.update { it.copy(isLoading = true, errorMessage = null) }
-
         viewModelScope.launch {
-            try {
-                val companyToEdit = repository.getCompanyById(companyId)
-                companyToEdit?.let { company ->
-                    _editProfileUiState.update {
-                        it.copy(
-                            name = company.name,
-                            description = company.description,
-                            industry = company.industry ?: "",
-                            location = company.location ?: "",
-                            founded = company.founded ?: "",
-                            employeeCount = company.employeeCount ?: "",
-                            specialties = company.specialties ?: "",
-                            isLoading = false
-                        )
+            // Only load from repo if the fields are empty (i.e., not restored from saved state)
+            if (_editProfileUiState.value.name.isEmpty()) {
+                _editProfileUiState.value = _editProfileUiState.value.copy(isLoading = true)
+                try {
+                    val company = repository.getCompanyById(companyId)
+                    _originalCompany.value = company
+                    company?.let {
+                        onNameChange(it.name)
+                        onDescriptionChange(it.description)
+                        onIndustryChange(it.industry ?: "")
+                        onLocationChange(it.location ?: "")
+                        onFoundedChange(it.founded.toString() ?: "")
+                        onEmployeeCountChange(it.employeeCount.toString() ?: "")
+                        onSpecialtiesChange(it.specialties ?: "")
                     }
-                }
-            } catch (e: Exception) {
-                _editProfileUiState.update {
-                    it.copy(
-                        isLoading = false,
-                        errorMessage = "Failed to load profile: ${e.message}"
-                    )
+                } catch (e: Exception) {
+                    _editProfileUiState.value = _editProfileUiState.value.copy(errorMessage = "Failed to load profile.")
+                } finally {
+                    _editProfileUiState.value = _editProfileUiState.value.copy(isLoading = false)
                 }
             }
         }
@@ -100,44 +109,52 @@ class CompanyViewModel(private val repository: CompanyRepository) : ViewModel() 
 
     // --- UI Change Functions ---
     fun onNameChange(newName: String) {
+        savedStateHandle["name"] = newName
         _editProfileUiState.update { it.copy(name = newName) }
     }
 
     fun onDescriptionChange(newDescription: String) {
+        savedStateHandle["description"] = newDescription
         _editProfileUiState.update { it.copy(description = newDescription) }
     }
 
     fun onIndustryChange(newIndustry: String) {
+        savedStateHandle["industry"] = newIndustry
         _editProfileUiState.update { it.copy(industry = newIndustry) }
     }
 
     fun onLocationChange(newLocation: String) {
+        savedStateHandle["location"] = newLocation
         _editProfileUiState.update { it.copy(location = newLocation) }
     }
 
     fun onFoundedChange(newFounded: String) {
+        savedStateHandle["founded"] = newFounded
         _editProfileUiState.update { it.copy(founded = newFounded) }
     }
 
     fun onEmployeeCountChange(newEmployeeCount: String) {
+        savedStateHandle["employeeCount"] = newEmployeeCount
         _editProfileUiState.update { it.copy(employeeCount = newEmployeeCount) }
     }
 
     fun onSpecialtiesChange(newSpecialties: String) {
+        savedStateHandle["specialties"] = newSpecialties
         _editProfileUiState.update { it.copy(specialties = newSpecialties) }
     }
 
     // --- Updated saveProfile to handle all fields ---
-    fun saveProfile() {
+    fun saveProfile(onSaveComplete: () -> Unit) {
         val currentState = _editProfileUiState.value
-        val companyId = companyIdForEdit ?: return
+        val originalData = _originalCompany.value
 
+        if (currentState.isSaving || originalData == null) {
+            return
+        }
         viewModelScope.launch {
+            _editProfileUiState.update { it.copy(isSaving = true) }
             try {
-                _editProfileUiState.update { it.copy(isSaving = true) }
-
-                val updatedCompany = Company(
-                    id = companyId,
+                val updatedCompany = originalData.copy(
                     name = currentState.name,
                     description = currentState.description,
                     industry = currentState.industry,
@@ -150,17 +167,15 @@ class CompanyViewModel(private val repository: CompanyRepository) : ViewModel() 
 
                 repository.updateCompany(updatedCompany)  // ✅ Firestore update
 
-                // ✅ also update local states so UI refreshes instantly
-                _company.value = updatedCompany
-                _editProfileUiState.update { it.copy(isSaving = false) }
+                onSaveComplete()
+                // ✅ also update local states so UI refreshes instantly}
 
             } catch (e: Exception) {
                 _editProfileUiState.update {
-                    it.copy(
-                        isSaving = false,
-                        errorMessage = "Failed to save: ${e.message}"
-                    )
+                    it.copy(errorMessage = "Failed to save: ${e.message}")
                 }
+            } finally {
+                _editProfileUiState.update { it.copy(isSaving = false) }
             }
         }
     }

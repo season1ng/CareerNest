@@ -93,7 +93,10 @@ class MainActivity : ComponentActivity() {
                                 startDestination = "auth" // fallback
                             }
                         }
+                    } else {
+                        startDestination = "auth"
                     }
+
                 }
 
                 Surface(
@@ -180,7 +183,7 @@ class MainActivity : ComponentActivity() {
                                 onSignOut = {
                                     // Navigate back to auth when user signs out
                                     navController.navigate("auth") {
-                                        popUpTo("employee_app") { inclusive = true }
+                                        popUpTo("employer_app") { inclusive = true }
                                     }
                                 }
                             )

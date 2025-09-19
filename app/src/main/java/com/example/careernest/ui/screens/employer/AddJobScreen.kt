@@ -12,13 +12,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.careernest.data.model.Job
-import com.example.careernest.data.repository.FakeApplicationRepository
-import com.example.careernest.data.repository.FakeCompanyRepository
-import com.example.careernest.data.repository.FakeJobRepository
-import com.example.careernest.data.repository.FakeUserRepository
 import com.example.careernest.data.repository.FirebaseApplicationRepository
 import com.example.careernest.data.repository.FirebaseCompanyRepository
 import com.example.careernest.data.repository.FirebaseJobRepository
@@ -42,22 +39,22 @@ fun AddJobScreen(
     )
 ) {
     // State for all Job model fields
-    var title by remember { mutableStateOf("") }
-    var type by remember { mutableStateOf("Full Time") }
-    var options by remember { mutableStateOf("On-site") }
-    var location by remember { mutableStateOf("") }
-    var workHours by remember { mutableStateOf("") }
-    var minSalary by remember { mutableStateOf("") }
-    var maxSalary by remember { mutableStateOf("") }
-    var description by remember { mutableStateOf("") }
-    var benefits by remember { mutableStateOf("") }
+    var title by rememberSaveable { mutableStateOf("") }
+    var type by rememberSaveable { mutableStateOf("Full Time") }
+    var options by rememberSaveable { mutableStateOf("On-site") }
+    var location by rememberSaveable { mutableStateOf("") }
+    var workHours by rememberSaveable { mutableStateOf("") }
+    var minSalary by rememberSaveable { mutableStateOf("") }
+    var maxSalary by rememberSaveable { mutableStateOf("") }
+    var description by rememberSaveable { mutableStateOf("") }
+    var benefits by rememberSaveable { mutableStateOf("") }
 
     // Dropdown options
-    val jobTypes = listOf("Full Time", "Part Time", "Contract", "Internship")
+    val jobTypes = listOf("Full Time", "Part Time")
     val workOptions = listOf("On-site", "Remote", "Hybrid")
 
-    var isTypeDropdownExpanded by remember { mutableStateOf(false) }
-    var isOptionsDropdownExpanded by remember { mutableStateOf(false) }
+    var isTypeDropdownExpanded by rememberSaveable { mutableStateOf(false) }
+    var isOptionsDropdownExpanded by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
         topBar = {

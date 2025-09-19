@@ -1,5 +1,9 @@
 package com.example.careernest.data.model
 
+import android.os.Parcelable
+import kotlinx.android.parcel.Parcelize
+
+@Parcelize
 data class User(
     val id: String = "",
     val firstName: String = "",
@@ -17,4 +21,4 @@ data class User(
     val experienceLevel: String? = null, // e.g., "Junior", "Mid-level", "Senior"
     val preferredSalaryRange: String? = null, // e.g., "RM 3000 - RM 5000"
     val availability: String? = null // e.g., "Immediate", "2 weeks notice", "1 month notice"
-)
+) : Parcelable

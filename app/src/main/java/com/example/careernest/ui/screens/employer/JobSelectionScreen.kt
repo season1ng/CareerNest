@@ -31,18 +31,17 @@ fun JobSelectionScreen(
     employerId: String,
     onBackClick: () -> Unit,
     onJobSelected: (String) -> Unit,
-    viewModel: JobSelectionViewModel = viewModel(
-        factory = JobSelectionViewModelFactory(
-            jobRepository = FakeJobRepository(),
-            applicationRepository = FakeApplicationRepository()
-        )
-    )
+    viewModel: JobSelectionViewModel
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val jobsWithCounts by viewModel.jobsWithCounts.collectAsState()
 
-    LaunchedEffect(employerId) {
-        viewModel.loadJobsForEmployer(employerId)
+    LaunchedEffect(Unit) { // Use Unit as the key to run this block ONLY ONCE.
+        // The check is now in the UI layer.
+        // "If the list of jobs is currently empty, then it's the first time load, so call the ViewModel."
+        if (uiState.jobsWithCounts.isEmpty()) {
+            viewModel.loadJobsForEmployer(employerId)
+        }
     }
 
     Scaffold(

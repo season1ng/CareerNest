@@ -53,4 +53,8 @@ class FakeApplicationRepository : ApplicationRepository {
         delay(200)
         return applications.filter { it.jobId == jobId }
     }
+
+    override suspend fun getApplicationsByJobIds(jobIds: List<String>): List<Application> =
+        if (jobIds.isEmpty()) emptyList()
+        else applications.filter { it.jobId in jobIds }
 }

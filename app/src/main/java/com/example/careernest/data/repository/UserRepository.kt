@@ -11,6 +11,7 @@ interface UserRepository {
     suspend fun deleteUser(userId: String)
     fun getUserFlow(userId: String): StateFlow<User>
     suspend fun incrementPendingApplications(userId: String)
+    suspend fun getUsersByIds(userIds: List<String>): List<User>
 }
 
 class FakeUserRepository : UserRepository {
@@ -44,6 +45,15 @@ class FakeUserRepository : UserRepository {
 
     override suspend fun incrementPendingApplications(userId: String) {
         _user.value = User()
+    }
+
+    override suspend fun getUsersByIds(userIds: List<String>): List<User> {
+        // For the fake, we can just check if the requested ID list contains our one fake user's ID.
+        return if (userIds.contains(_user.value.id)) {
+            listOf(_user.value)
+        } else {
+            emptyList()
+        }
     }
 
     override fun getUserFlow(userId: String): StateFlow<User> = _user

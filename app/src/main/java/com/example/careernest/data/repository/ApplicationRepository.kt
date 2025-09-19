@@ -17,6 +17,7 @@ interface ApplicationRepository {
     suspend fun updateApplicationStatus(applicationId: String, status: ApplicationStatus)
     suspend fun getApplicationById(applicationId: String): Application?
     suspend fun hasUserAppliedToJob(userId: String, jobId: String): Boolean
+    suspend fun getApplicationsByJobIds(jobIds: List<String>): List<Application>
 }
 
 class FirebaseApplicationRepository(
@@ -122,5 +123,16 @@ class FirebaseApplicationRepository(
             Log.e("FirebaseApplicationRepo", "Error checking if user applied to job", e)
             false
         }
+    }
+
+    override suspend fun getApplicationsByJobIds(jobIds: List<String>): List<Application> {
+        if (jobIds.isEmpty()) {
+            return emptyList()
+        }
+        // Use a 'whereIn' query to get all applications for the specified jobs in one go
+        return applicationsCollection.whereIn("jobId", jobIds)
+            .get()
+            .await()
+            .toObjects(Application::class.java)
     }
 }

@@ -14,6 +14,7 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -34,13 +35,11 @@ fun CompanyProfileScreen(
 
     companyId: String,
     onEditProfile: (() -> Unit)? = null,
-    companyViewModel: CompanyViewModel = viewModel(
-        factory = CompanyViewModelFactory(FirebaseCompanyRepository(FirebaseFirestore.getInstance()))
-    ),
-    onSignOut: () -> Unit = {}
+    companyViewModel: CompanyViewModel,
+    onSignedOut: () -> Unit = {}
 ) {
     val company by companyViewModel.company.collectAsState()
-    var selectedTab by remember { mutableStateOf(0) }
+    var selectedTab by rememberSaveable { mutableStateOf(0) }
 
     LaunchedEffect(companyId) {
         println("Loading company with ID: $companyId")
@@ -141,7 +140,7 @@ fun CompanyProfileScreen(
                                 )
                             }
                         }
-                        IconButton(onClick = onSignOut) {
+                        IconButton(onClick = onSignedOut) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.Logout,
                                 contentDescription = "Sign Out",
@@ -281,12 +280,10 @@ fun ProfileTab(
         )
         Spacer(modifier = Modifier.height(8.dp))
         Text(
-            text = company.founded?.toString() ?: "Founded not specified",
+            text = company.founded,
             fontSize = 14.sp,
             color = Color.Gray
         )
-
-
 
         Spacer(modifier = Modifier.height(24.dp))
 
@@ -299,7 +296,7 @@ fun ProfileTab(
         )
         Spacer(modifier = Modifier.height(8.dp))
         Text(
-            text = company.employeeCount?.toString() ?: "Employee count not specified",
+            text = company.employeeCount.toString() ?: "Employee count not specified",
             fontSize = 14.sp,
             color = Color.Gray
         )

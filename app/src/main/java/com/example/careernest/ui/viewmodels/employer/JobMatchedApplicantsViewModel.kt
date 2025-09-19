@@ -1,5 +1,8 @@
 package com.example.careernest.ui.viewmodels.employer
 
+import android.os.Parcelable
+import androidx.lifecycle.AbstractSavedStateViewModelFactory
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -9,71 +12,91 @@ import com.example.careernest.data.model.User
 import com.example.careernest.data.repository.ApplicationRepository
 import com.example.careernest.data.repository.JobRepository
 import com.example.careernest.data.repository.UserRepository
+import kotlinx.android.parcel.Parcelize
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
+@Parcelize
 data class MatchedApplicationWithUserDetails(
     val application: Application,
     val user: User?,
     val matchScore: Int
-)
+) : Parcelable
 
+@Parcelize
 data class JobMatchedApplicantsUiState(
     val job: Job? = null,
+    val matchedApplicants: List<MatchedApplicationWithUserDetails> = emptyList(),
     val isLoading: Boolean = false,
     val errorMessage: String? = null
-)
+) : Parcelable
 
 class JobMatchedApplicantsViewModel(
     private val applicationRepository: ApplicationRepository,
     private val jobRepository: JobRepository,
-    private val userRepository: UserRepository
+    private val userRepository: UserRepository,
+    private val savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(JobMatchedApplicantsUiState())
-    val uiState: StateFlow<JobMatchedApplicantsUiState> = _uiState.asStateFlow()
+    val uiState: StateFlow<JobMatchedApplicantsUiState> =
+        savedStateHandle.getStateFlow("matchedApplicantsState", JobMatchedApplicantsUiState())
 
-    private val _matchedApplicants = MutableStateFlow<List<MatchedApplicationWithUserDetails>>(emptyList())
-    val matchedApplicants: StateFlow<List<MatchedApplicationWithUserDetails>> = _matchedApplicants.asStateFlow()
+    // The list of applicants is now derived directly from the single uiState Flow
+    val matchedApplicants: StateFlow<List<MatchedApplicationWithUserDetails>> =
+        uiState.map { it.matchedApplicants }
+            .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
+
+    private var loadedJobId: String? = savedStateHandle["loadedJobId"]
 
     fun loadMatchedApplicantsForJob(jobId: String) {
+        // Only load if the requested jobId is DIFFERENT from the one we've already loaded.
+        if (jobId == loadedJobId && uiState.value.matchedApplicants.isNotEmpty()) {
+            return
+        }
+
         viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(isLoading = true, errorMessage = null)
+            // Immediately clear old data and show a loading state.
+            updateState { JobMatchedApplicantsUiState(isLoading = true) }
+            loadedJobId = jobId
+            savedStateHandle["loadedJobId"] = jobId
 
             try {
-                // Load job details
+                // EFFICIENT DATA LOADING (N+1 FIX)
                 val job = jobRepository.getJobById(jobId)
-                _uiState.value = _uiState.value.copy(job = job)
-
-                // Load applications for the job
                 val applications = applicationRepository.getApplicationsByJobId(jobId)
 
-                // Load user details and calculate match scores
-                val matchedApplicantsWithDetails = applications.mapNotNull { application ->
-                    try {
-                        val user = userRepository.getUser(application.userId)
+                val applicantsWithDetails = if (applications.isNotEmpty()) {
+                    val userIds = applications.map { it.userId }.distinct()
+                    // Fetch all users in ONE query
+                    val users = userRepository.getUsersByIds(userIds)
+                    val userMap = users.associateBy { it.id }
+
+                    // Map and calculate scores in memory (fast)
+                    applications.map { application ->
+                        val user = userMap[application.userId]
                         val matchScore = calculateMatchScore(job, user)
-                        MatchedApplicationWithUserDetails(
-                            application = application,
-                            user = user,
-                            matchScore = matchScore
-                        )
-                    } catch (e: Exception) {
-                        // If user not found, skip this application
-                        null
-                    }
-                }.sortedByDescending { it.matchScore } // Sort by match score descending (best matches first)
+                        MatchedApplicationWithUserDetails(application, user, matchScore)
+                    }.sortedByDescending { it.matchScore } // Sort after mapping
+                } else {
+                    emptyList()
+                }
 
-                _matchedApplicants.value = matchedApplicantsWithDetails
-                _uiState.value = _uiState.value.copy(isLoading = false)
-
+                updateState {
+                    it.copy(
+                        job = job,
+                        matchedApplicants = applicantsWithDetails,
+                        isLoading = false
+                    )
+                }
             } catch (e: Exception) {
-                _uiState.value = _uiState.value.copy(
-                    isLoading = false,
-                    errorMessage = "Failed to load matched applicants: ${e.message}"
-                )
+                updateState {
+                    it.copy(isLoading = false, errorMessage = "Failed to load matched applicants: ${e.message}")
+                }
             }
         }
     }
@@ -151,6 +174,11 @@ class JobMatchedApplicantsViewModel(
             50 // Default score if no criteria available
         }
     }
+    private fun updateState(update: (JobMatchedApplicantsUiState) -> JobMatchedApplicantsUiState) {
+        val currentState = uiState.value
+        val newState = update(currentState)
+        savedStateHandle["matchedApplicantsState"] = newState
+    }
 
     private fun extractCity(location: String): String {
         // Simple city extraction - take the first part before comma
@@ -158,7 +186,7 @@ class JobMatchedApplicantsViewModel(
     }
 
     fun clearError() {
-        _uiState.value = _uiState.value.copy(errorMessage = null)
+        updateState { it.copy(errorMessage = null) }
     }
 }
 
@@ -166,14 +194,21 @@ class JobMatchedApplicantsViewModelFactory(
     private val applicationRepository: ApplicationRepository,
     private val jobRepository: JobRepository,
     private val userRepository: UserRepository
-) : ViewModelProvider.Factory {
-    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+) : AbstractSavedStateViewModelFactory() { // <-- MUST extend this class
+
+    override fun <T : ViewModel> create(
+        key: String,
+        modelClass: Class<T>,
+        handle: SavedStateHandle // <-- The system PROVIDES the handle here
+    ): T {
         if (modelClass.isAssignableFrom(JobMatchedApplicantsViewModel::class.java)) {
             @Suppress("UNCHECKED_CAST")
+            // Pass the system-provided handle to your ViewModel
             return JobMatchedApplicantsViewModel(
                 applicationRepository,
                 jobRepository,
-                userRepository
+                userRepository,
+                handle // <-- Pass the handle
             ) as T
         }
         throw IllegalArgumentException("Unknown ViewModel class")

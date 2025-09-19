@@ -156,8 +156,7 @@ fun EditProfileScreen(
                 // Save Button
                 Button(
                     onClick = {
-                        companyViewModel.saveProfile()
-                        onSave()
+                        companyViewModel.saveProfile(onSave)
                     },
                     enabled = !uiState.isSaving && uiState.name.isNotBlank(),
                     modifier = Modifier.fillMaxWidth(),
