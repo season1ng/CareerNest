@@ -69,13 +69,6 @@ fun EmployerNavGraph(
             val companyViewModel: CompanyViewModel = viewModel(
                 factory = CompanyViewModelFactory(FirebaseCompanyRepository(FirebaseFirestore.getInstance()))
             )
-            val matchedApplicantsViewModel: JobMatchedApplicantsViewModel = viewModel(
-                factory = JobMatchedApplicantsViewModelFactory(
-                    applicationRepository = FirebaseApplicationRepository(FirebaseFirestore.getInstance()),
-                    jobRepository = FirebaseJobRepository(FirebaseFirestore.getInstance()),
-                    userRepository = FirebaseUserRepository(FirebaseFirestore.getInstance())
-                )
-            )
             CompanyDashboardScreen(
                 onJobClick = { job -> navController.navigate("applicants/${job.id}") },
                 onAddJob = { navController.navigate("addJob") },
@@ -83,7 +76,6 @@ fun EmployerNavGraph(
                 onJobSelected = { jobId -> navController.navigate("jobMatchedApplicants/$jobId") },
                 jobViewModel = jobViewModel,
                 companyViewModel = companyViewModel,
-                matchedApplicantsViewModel = matchedApplicantsViewModel,
                 currentUserId = currentUserId
             )
         }

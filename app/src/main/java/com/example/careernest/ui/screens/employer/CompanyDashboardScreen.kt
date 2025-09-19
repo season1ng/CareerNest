@@ -6,6 +6,7 @@
     import androidx.compose.foundation.layout.*
     import androidx.compose.foundation.lazy.LazyColumn
     import androidx.compose.foundation.lazy.items
+    import androidx.compose.foundation.lazy.rememberLazyListState
     import androidx.compose.foundation.shape.RoundedCornerShape
     import androidx.compose.material.icons.Icons
     import androidx.compose.material.icons.filled.Add
@@ -48,8 +49,7 @@
         currentUserId: String,
         // NOT USING MVVM LOGIC
         jobViewModel: JobViewModel,
-        companyViewModel: CompanyViewModel,
-        matchedApplicantsViewModel: JobMatchedApplicantsViewModel
+        companyViewModel: CompanyViewModel
     ) {
         val uiState by jobViewModel.uiState.collectAsState()
         val company by companyViewModel.company.collectAsState()
@@ -420,11 +420,22 @@
         errorMessage: String?,
         onJobSelected: (String) -> Unit
     ) {
+        // Preserve scroll state and other internal states
+        val listState = rememberLazyListState()
+        var lastLoadedTime by rememberSaveable { mutableStateOf(0L) }
+
+        // Update last loaded time when jobs change
+        LaunchedEffect(jobs.size) {
+            if (jobs.isNotEmpty()) {
+                lastLoadedTime = System.currentTimeMillis()
+            }
+        }
+
         Column(
             modifier = Modifier.fillMaxSize()
         ) {
             when {
-                isLoading -> {
+                isLoading && jobs.isEmpty() -> {
                     Box(
                         modifier = Modifier.fillMaxSize(),
                         contentAlignment = Alignment.Center
@@ -481,20 +492,36 @@
 
                 else -> {
                     LazyColumn(
+                        state = listState, // This preserves scroll position
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(16.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        item {
-                            Text(
-                                text = "Choose a job to view matched applicants",
-                                style = MaterialTheme.typography.titleMedium,
-                                color = Color(0xFF2E3B82),
-                                modifier = Modifier.padding(bottom = 8.dp)
-                            )
+                        item(key = "header") { // Using key helps with recomposition
+                            Column {
+                                Text(
+                                    text = "Choose a job to view matched applicants",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = Color(0xFF2E3B82),
+                                    modifier = Modifier.padding(bottom = 8.dp)
+                                )
+
+                                // Show loading indicator if refreshing
+                                if (isLoading) {
+                                    LinearProgressIndicator(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(vertical = 8.dp),
+                                        color = Color(0xFF2E3B82)
+                                    )
+                                }
+                            }
                         }
 
-                        items(jobs) { job ->
+                        items(
+                            items = jobs,
+                            key = { job -> job.id } // Important: Use stable keys
+                        ) { job ->
                             JobSelectionCard(
                                 job = job,
                                 applicantCount = job.applicationCount,
