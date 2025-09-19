@@ -60,12 +60,15 @@ fun BottomNavigationApp(
         // Add other routes that shouldn't show nav bar (like detailed screens)
         "jobDetail/{jobId}",
         "applicationForm/{jobId}",
-        "resume_viewer/{filePath}/{fileName}/{fileType}",
+        "resume_form",
+        "resume",
+        "personal_information",
+        "education_background",
+        "add_education",
         "job_preferences"
     )
 
     val shouldShowNavBar = routesWithoutNavBar.none { route ->
-        // Handle routes with parameters by checking if current route starts with base route
         when {
             route.contains("{") -> {
                 val baseRoute = route.substringBefore("{")

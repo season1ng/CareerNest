@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
@@ -24,6 +25,7 @@ import androidx.lifecycle.ViewModel
 import com.example.careernest.data.model.JobPreferences
 import androidx.navigation.NavController
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.KeyboardType
 import com.example.careernest.ui.viewmodels.employee.JobPreferencesViewModel
 
 @Composable
@@ -39,6 +41,7 @@ fun JobPreferencesScreen(
     var preferredLocation by remember { mutableStateOf("") }
     var selectedSalaryType by remember { mutableStateOf("Monthly") }
     var salaryAmount by remember { mutableStateOf("") }
+    var salaryError by remember { mutableStateOf<String?>(null) }
     var selectedClassifications by remember { mutableStateOf(listOf<String>()) }
 
     var availabilityExpanded by remember { mutableStateOf(false) }
@@ -58,7 +61,7 @@ fun JobPreferencesScreen(
 
     val availabilityOptions = listOf("Now", "2 weeks", "4 weeks", "8 weeks", "12+ weeks")
     val workTypeOptions = listOf("Full time", "Part Time", "Contract", "Casual")
-    val salaryTypeOptions = listOf("Annual", "Monthly", "Hourly")
+    val salaryTypeOptions = listOf("Monthly")
     val classificationOptions = listOf(
         "Accounting",
         "Advertising, Arts & Media",
@@ -187,7 +190,14 @@ fun JobPreferencesScreen(
                 // Salary Amount Input
                 OutlinedTextField(
                     value = salaryAmount,
-                    onValueChange = { salaryAmount = it },
+                    onValueChange = { input ->
+                        if (input.all { it.isDigit() } || input.isEmpty()) {
+                            salaryAmount = input
+                            salaryError = null
+                        } else {
+                            salaryError = "Please enter numbers only."
+                        }
+                    },
                     placeholder = { Text("Enter amount") },
                     leadingIcon = {
                         Text(
@@ -201,8 +211,18 @@ fun JobPreferencesScreen(
                     colors = OutlinedTextFieldDefaults.colors(
                         unfocusedContainerColor = Color.White,
                         focusedContainerColor = Color.White
-                    )
+                    ),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    isError = salaryError != null
                 )
+                if (salaryError != null) {
+                    Text(
+                        text = salaryError!!,
+                        color = Color.Red,
+                        fontSize = 12.sp,
+                        modifier = Modifier.padding(start = 8.dp, top = 2.dp)
+                    )
+                }
             }
 
             // Classification of Interest Section
