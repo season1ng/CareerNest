@@ -6,4 +6,5 @@ interface JobRepository {
     suspend fun getJobs(): List<Job>
     suspend fun addJob(job: Job)
     suspend fun searchJobs(query: String, types: Set<String>, remoteOptions: Set<String>, minSalary: Int?, maxSalary: Int?): List<Job>
+    suspend fun getJobById(jobId: String): Job?
 }

@@ -15,18 +15,23 @@
  */
 package com.example.careernest.data.model
 
-/**
- * A class which represents an account
- */
+import android.os.Parcelable
+import com.google.firebase.firestore.PropertyName
+import kotlinx.android.parcel.Parcelize
+
+@Parcelize
 data class Job(
-    val id: String = "",
-    val companyLogo: String = "",   // for now use drawable name or url
-    val companyName: String = "",
-    val title: String = "",
-    val type: String = "",          // "Full Time" / "Part Time"
-    val options: String = "",       // "Remote" / "On-site" / "Hybrid"
-    val location: String = "",
-    val workHours: String = "",
-    val minSalary: Int = 0,
-    val maxSalary: Int = 0
-)
+    @PropertyName("id") var id: String = "",
+    @PropertyName("companyLogo") val companyLogo: String = "",   // drawable name or url
+    @PropertyName("companyName") val companyName: String = "",
+    @PropertyName("title") val title: String = "",
+    @PropertyName("type") val type: String = "",          // "Full Time" / "Part Time"
+    @PropertyName("options") val options: String = "",       // "Remote" / "On-site" / "Hybrid"
+    @PropertyName("location") val location: String = "",
+    @PropertyName("workHours") val workHours: Int = 0,
+    @PropertyName("minSalary") val minSalary: Int = 0,
+    @PropertyName("maxSalary") val maxSalary: Int = 0,
+    @PropertyName("description") val description: String = "",
+    @PropertyName("benefits") val benefits: String = "",
+    @PropertyName("companyId") val companyId: String = ""
+) : Parcelable
