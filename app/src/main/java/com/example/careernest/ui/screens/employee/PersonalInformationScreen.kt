@@ -9,6 +9,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -31,14 +32,16 @@ fun PersonalInformationScreen(
     val isLoading by userViewModel.isLoading.collectAsState()
     val errorMessage by userViewModel.errorMessage.collectAsState()
 
-    // Sync user data into personal info form on first load
+    // Sync user data into personal info form on first load only
     LaunchedEffect(user.id) {
         if (user.id.isNotEmpty()) {
-            personalInfoViewModel.updateFirstName(user.firstName)
-            personalInfoViewModel.updateLastName(user.lastName)
-            personalInfoViewModel.updateEmail(user.email)
-            personalInfoViewModel.updatePhoneNumber(user.phoneNumber)
-            personalInfoViewModel.updateHomeLocation(user.homeLocation)
+            personalInfoViewModel.initializeFromUser(
+                user.firstName,
+                user.lastName,
+                user.email,
+                user.phoneNumber,
+                user.homeLocation
+            )
         }
     }
 
@@ -70,7 +73,7 @@ fun PersonalInformationScreen(
             }
             Spacer(modifier = Modifier.width(8.dp))
             Text(
-                text = "Personal\ninformation",
+                text = "Personal information",
                 fontSize = 24.sp,
                 fontWeight = FontWeight.Bold,
                 color = Color.Black,
@@ -252,7 +255,9 @@ fun PersonalInfoField(
                 unfocusedContainerColor = Color(0xFF9CA3AF).copy(alpha = 0.3f),
                 focusedContainerColor = Color(0xFF9CA3AF).copy(alpha = 0.3f),
                 unfocusedBorderColor = Color.Transparent,
-                focusedBorderColor = Color(0xFF3B82F6)
+                focusedBorderColor = Color(0xFF3B82F6),
+                focusedTextColor = Color.Black,
+                unfocusedTextColor = Color.Black
             ),
             singleLine = true,
             enabled = enabled
