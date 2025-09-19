@@ -11,7 +11,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.google.firebase.auth.FirebaseAuth
 import com.example.careernest.ui.screens.ChatScreenKS
 import com.example.careernest.chatmodule.ChatScreen
 import com.example.careernest.ui.screens.employee.ProfileScreen
