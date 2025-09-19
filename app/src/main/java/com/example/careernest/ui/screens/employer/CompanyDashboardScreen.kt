@@ -24,10 +24,15 @@ import com.example.careernest.data.repository.FakeApplicationRepository
 import com.example.careernest.data.repository.FakeCompanyRepository
 import com.example.careernest.data.repository.FakeJobRepository
 import com.example.careernest.data.repository.FakeUserRepository
+import com.example.careernest.data.repository.FirebaseApplicationRepository
+import com.example.careernest.data.repository.FirebaseCompanyRepository
+import com.example.careernest.data.repository.FirebaseJobRepository
+import com.example.careernest.data.repository.FirebaseUserRepository
 import com.example.careernest.ui.viewmodels.jobs.JobViewModel
 import com.example.careernest.ui.viewmodels.jobs.JobViewModelFactory
 import com.example.careernest.ui.viewmodels.employer.CompanyViewModel
 import com.example.careernest.ui.viewmodels.employer.CompanyViewModelFactory
+import com.google.firebase.firestore.FirebaseFirestore
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -36,16 +41,18 @@ fun CompanyDashboardScreen(
     onAddJob: () -> Unit,
     onViewApplicants: (String) -> Unit,
     onViewMatchedEmployees: () -> Unit,
+    currentUserId: String,
+    // NOT USING MVVM LOGIC
     jobViewModel: JobViewModel = viewModel(
         factory = JobViewModelFactory(
-            jobRepository = FakeJobRepository(),
-            companyRepository = FakeCompanyRepository(),
-            applicationRepository = FakeApplicationRepository(),
-            userRepository = FakeUserRepository()
+            jobRepository = FirebaseJobRepository(FirebaseFirestore.getInstance()),
+            companyRepository = FirebaseCompanyRepository(FirebaseFirestore.getInstance()),
+            applicationRepository = FirebaseApplicationRepository(FirebaseFirestore.getInstance()),
+            userRepository = FirebaseUserRepository(FirebaseFirestore.getInstance())
         )
     ),
     companyViewModel: CompanyViewModel = viewModel(
-        factory = CompanyViewModelFactory(FakeCompanyRepository())
+        factory = CompanyViewModelFactory(FirebaseCompanyRepository(FirebaseFirestore.getInstance()))
     )
 ) {
     val uiState by jobViewModel.uiState.collectAsState()
@@ -53,10 +60,10 @@ fun CompanyDashboardScreen(
     var selectedTab by remember { mutableStateOf(0) }
 
     LaunchedEffect(Unit) {
-        companyViewModel.loadCompany("1") // TODO: replace with logged-in companyId
+        companyViewModel.loadCompany(currentUserId) // TODO: replace with logged-in companyId
     }
     LaunchedEffect(company) {
-        company?.let { jobViewModel.loadJobsForCompany(it.id) }
+        company?.let { jobViewModel.loadJobsForCompany(currentUserId) }
     }
 
     Scaffold(

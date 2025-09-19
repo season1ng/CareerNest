@@ -18,20 +18,26 @@ import com.example.careernest.data.repository.FakeApplicationRepository
 import com.example.careernest.data.repository.FakeCompanyRepository
 import com.example.careernest.data.repository.FakeJobRepository
 import com.example.careernest.data.repository.FakeUserRepository
+import com.example.careernest.data.repository.FirebaseApplicationRepository
+import com.example.careernest.data.repository.FirebaseCompanyRepository
+import com.example.careernest.data.repository.FirebaseJobRepository
+import com.example.careernest.data.repository.FirebaseUserRepository
 import com.example.careernest.ui.viewmodels.jobs.JobViewModel
 import com.example.careernest.ui.viewmodels.jobs.JobViewModelFactory
+import com.google.firebase.firestore.FirebaseFirestore
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddJobScreen(
+    currentUserId: String,
     onJobPosted: () -> Unit,
     onBack: (() -> Unit)? = null, // Add back navigation parameter
     jobViewModel: JobViewModel = viewModel(
         factory = JobViewModelFactory(
-            jobRepository = FakeJobRepository(),
-            companyRepository = FakeCompanyRepository(),
-            applicationRepository = FakeApplicationRepository(),
-            userRepository = FakeUserRepository()
+            jobRepository = FirebaseJobRepository(FirebaseFirestore.getInstance()),
+            companyRepository = FirebaseCompanyRepository(FirebaseFirestore.getInstance()),
+            applicationRepository = FirebaseApplicationRepository(FirebaseFirestore.getInstance()),
+            userRepository = FirebaseUserRepository(FirebaseFirestore.getInstance())
         )
     )
 ) {
@@ -40,7 +46,7 @@ fun AddJobScreen(
     var type by remember { mutableStateOf("Full Time") }
     var options by remember { mutableStateOf("On-site") }
     var location by remember { mutableStateOf("") }
-    var workHours by remember { mutableStateOf("8") }
+    var workHours by remember { mutableStateOf("") }
     var minSalary by remember { mutableStateOf("") }
     var maxSalary by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
@@ -221,22 +227,24 @@ fun AddJobScreen(
             // Post Job Button
             Button(
                 onClick = {
-                    val job = Job(
-                        id = System.currentTimeMillis().toString(),
-                        companyLogo = "default_logo",
-                        companyName = "My Company", // You might want to get this from user's company profile
-                        title = title,
-                        type = type,
-                        options = options,
-                        location = location,
-                        workHours = workHours.toIntOrNull() ?: 8,
-                        minSalary = minSalary.toIntOrNull() ?: 0,
-                        maxSalary = maxSalary.toIntOrNull() ?: 0,
-                        description = description,
-                        benefits = benefits
-                    )
-                    jobViewModel.postJob(job)
-                    onJobPosted()
+                    jobViewModel.loadCompanyNameAndLogo(currentUserId) { companyName, companyLogo ->
+                        val job = Job(
+                            companyId = currentUserId,
+                            companyLogo = companyLogo,
+                            companyName = companyName, // You might want to get this from user's company profile
+                            title = title,
+                            type = type,
+                            options = options,
+                            location = location,
+                            workHours = workHours.toIntOrNull() ?: 8,
+                            minSalary = minSalary.toIntOrNull() ?: 0,
+                            maxSalary = maxSalary.toIntOrNull() ?: 0,
+                            description = description,
+                            benefits = benefits
+                        )
+                        jobViewModel.postJob(job)
+                        onJobPosted()
+                    }
                 },
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(

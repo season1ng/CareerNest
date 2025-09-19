@@ -112,7 +112,6 @@ class FirebaseJobRepository(
         return try {
             val snapshot = jobsCollection
                 .whereEqualTo("companyId", companyId) // Filter by exact company name
-                .orderBy("title")
                 .get()
                 .await()
 
@@ -124,5 +123,15 @@ class FirebaseJobRepository(
             Log.e("FirebaseJobRepo", "Error getting jobs for company: $companyId", e)
             emptyList()
         }
+    }
+
+    override suspend fun incrementApplicationCount(jobId: String) {
+        val jobRef = firestore.collection("jobs").document(jobId)
+
+        firestore.runTransaction { transaction ->
+            val snapshot = transaction.get(jobRef)
+            val currentCount = snapshot.getLong("applicationCount") ?: 0
+            transaction.update(jobRef, "applicationCount", currentCount + 1)
+        }.await()
     }
 }

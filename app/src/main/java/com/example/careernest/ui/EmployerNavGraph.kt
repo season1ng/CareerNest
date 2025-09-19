@@ -46,7 +46,8 @@ fun EmployerNavGraph(
                 onJobClick = { job -> navController.navigate("applicants/${job.id}") },
                 onAddJob = { navController.navigate("addJob") },
                 onViewApplicants = { jobId -> navController.navigate("applicants/$jobId") },
-                onViewMatchedEmployees = { navController.navigate("matchedEmployees") }
+                onViewMatchedEmployees = { navController.navigate("matchedEmployees") },
+                currentUserId
             )
         }
 
@@ -62,7 +63,8 @@ fun EmployerNavGraph(
         composable("addJob") {
             AddJobScreen(
                 onJobPosted = { navController.navigate("myJobs") },
-                onBack = { navController.popBackStack() }
+                onBack = { navController.popBackStack() },
+                currentUserId = currentUserId
             )
         }
 

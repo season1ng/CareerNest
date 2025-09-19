@@ -76,4 +76,7 @@ class FakeJobRepository : JobRepository {
     override suspend fun getJobsByCompany(companyId: String): List<Job> {
         return jobList.filter { it.companyName.equals(companyId, ignoreCase = true) }
     }
+    override suspend fun incrementApplicationCount(jobId: String) {
+        jobList.find { it.id == jobId }?.applicationCount?.plus(1)
+    }
 }

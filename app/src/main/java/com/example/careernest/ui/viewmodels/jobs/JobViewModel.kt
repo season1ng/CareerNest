@@ -363,6 +363,7 @@ class JobViewModel(
                 )
                 applicationRepository.submitApplication(application)
                 userRepository.incrementPendingApplications(userId)
+                jobRepository.incrementApplicationCount(job.id)
             } catch (e: Exception) {
                 // handle error
             }
@@ -457,6 +458,22 @@ class JobViewModel(
                     isLoading = false,
                     errorMessage = "Failed to load company jobs."
                 )
+            }
+        }
+    }
+
+    fun loadCompanyNameAndLogo(companyId: String, onResult: (String, String) -> Unit) {
+        viewModelScope.launch {
+            try {
+                val company = companyRepository.getCompanyById(companyId)
+                if (company != null) {
+                    onResult(company.name, company.logoUrl ?: "default_logo")
+                } else {
+                    onResult("Unknown Company", "default_logo")
+                }
+            } catch (e: Exception) {
+                Log.e("JobViewModel", "Error loading company name/logo", e)
+                onResult("Unknown Company", "default_logo")
             }
         }
     }
