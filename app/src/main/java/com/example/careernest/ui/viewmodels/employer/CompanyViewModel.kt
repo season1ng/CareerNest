@@ -144,7 +144,8 @@ class CompanyViewModel(private val repository: CompanyRepository) : ViewModel() 
                     location = currentState.location,
                     founded = currentState.founded,
                     employeeCount = currentState.employeeCount,
-                    specialties = currentState.specialties
+                    specialties = currentState.specialties,
+                    userType = "Employer"
                 )
 
                 repository.updateCompany(updatedCompany)  // ✅ Firestore update

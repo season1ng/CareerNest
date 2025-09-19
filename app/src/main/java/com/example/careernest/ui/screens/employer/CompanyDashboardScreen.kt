@@ -9,6 +9,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Work
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -40,7 +41,7 @@ fun CompanyDashboardScreen(
     onJobClick: (Job) -> Unit,
     onAddJob: () -> Unit,
     onViewApplicants: (String) -> Unit,
-    onViewMatchedEmployees: () -> Unit,
+    onJobSelected: (String) -> Unit,
     currentUserId: String,
     // NOT USING MVVM LOGIC
     jobViewModel: JobViewModel = viewModel(
@@ -100,7 +101,10 @@ fun CompanyDashboardScreen(
             when (selectedTab) {
                 0 -> UploadedJobsTab(uiState.jobs, uiState.isLoading, uiState.errorMessage, onJobClick, onViewApplicants)
                 1 -> ApplicationsTab(onViewApplicants, uiState.jobs)
-                2 -> MatchedEmployeesTab(onViewMatchedEmployees)
+                2 -> MatchedEmployeesTab(jobs = uiState.jobs,
+                    isLoading = uiState.isLoading,
+                    errorMessage = uiState.errorMessage,
+                    onJobSelected = onJobSelected)
             }
         }
     }
@@ -417,37 +421,95 @@ fun ApplicationsTab(
 
 @Composable
 fun MatchedEmployeesTab(
-    onViewMatchedEmployees: () -> Unit
+    jobs: List<Job>,
+    isLoading: Boolean,
+    errorMessage: String?,
+    onJobSelected: (String) -> Unit
 ) {
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
+        modifier = Modifier.fillMaxSize()
     ) {
-        Text(
-            text = "Find Your Perfect Match",
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        Text(
-            text = "Discover candidates that match your job requirements",
-            style = MaterialTheme.typography.bodyMedium,
-            color = Color.Gray,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center
-        )
-        Spacer(modifier = Modifier.height(24.dp))
-        Button(
-            onClick = onViewMatchedEmployees,
-            colors = ButtonDefaults.buttonColors(
-                containerColor = Color(0xFF2E3B82)
-            )
-        ) {
-            Text("View Matched Employees", color = Color.White)
-        }
+        when {
+            isLoading -> {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator(color = Color(0xFF2E3B82))
+                }
+            }
 
+            errorMessage != null -> {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = errorMessage,
+                        color = MaterialTheme.colorScheme.error,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                    )
+                }
+            }
+
+            jobs.isEmpty() -> {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Icon(
+                            Icons.Default.Work,
+                            contentDescription = null,
+                            modifier = Modifier.size(64.dp),
+                            tint = Color.Gray
+                        )
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Text(
+                            text = "No jobs found",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = Color.Gray
+                        )
+                        Text(
+                            text = "Create some jobs first to see applicant matches",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = Color.Gray,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                        )
+                    }
+                }
+            }
+
+            else -> {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    item {
+                        Text(
+                            text = "Choose a job to view matched applicants",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = Color(0xFF2E3B82),
+                            modifier = Modifier.padding(bottom = 8.dp)
+                        )
+                    }
+
+                    items(jobs) { job ->
+                        JobSelectionCard(
+                            job = job,
+                            applicantCount = job.applicationCount,
+                            onClick = { onJobSelected(job.id) }
+                        )
+                    }
+                }
+            }
+        }
     }
 }
 

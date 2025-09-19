@@ -47,7 +47,7 @@ fun EmployerNavGraph(
                 onJobClick = { job -> navController.navigate("applicants/${job.id}") },
                 onAddJob = { navController.navigate("addJob") },
                 onViewApplicants = { jobId -> navController.navigate("applicants/$jobId") },
-                onViewMatchedEmployees = { navController.navigate("matchedEmployees") },
+                onJobSelected = { jobId -> navController.navigate("jobMatchedApplicants/$jobId") },
                 currentUserId
             )
         }
@@ -98,15 +98,27 @@ fun EmployerNavGraph(
             ReviewsScreen(companyId = companyId, onBack = { navController.popBackStack() })
         }
 
-        // ✅ Matched Employees
-        composable("matchedEmployees") {
-//            MatchedEmployeeScreen(
-//                matchedCandidates = emptyList(),
-//                onCandidateClick = { //user ->
-//                    // TODO: Navigate to candidate details or remove this functionality
-//                    // For now, do nothing or navigate back
-//                }
-//            )
+        // ✅ NEW: Job Selection for Matching - Select which job to view matched applicants for
+        composable("jobSelection") {
+            JobSelectionScreen(
+                employerId = "1", // TODO: pass logged-in employerId dynamically
+                onBackClick = { navController.popBackStack() },
+                onJobSelected = { jobId ->
+                    navController.navigate("jobMatchedApplicants/$jobId")
+                }
+            )
+        }
+
+        // ✅ NEW: Job Matched Applicants - View matched applicants for a specific job
+        composable(
+            route = "jobMatchedApplicants/{jobId}",
+            arguments = listOf(navArgument("jobId") { type = NavType.StringType })
+        ) { backStackEntry ->
+            val jobId = backStackEntry.arguments?.getString("jobId") ?: ""
+            JobMatchedApplicantsScreen(
+                jobId = jobId,
+                onBackClick = { navController.popBackStack() }
+            )
         }
 
 
