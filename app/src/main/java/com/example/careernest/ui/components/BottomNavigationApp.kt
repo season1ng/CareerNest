@@ -26,6 +26,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import com.example.careernest.data.repository.ApplicationRepository
 import com.example.careernest.data.repository.CompanyRepository
 import com.example.careernest.data.repository.JobRepository
+import com.example.careernest.data.repository.UserRepository
 import com.example.careernest.ui.NavGraph
 
 data class BottomNavItem(
@@ -39,7 +40,8 @@ fun BottomNavigationApp(
     navController: NavHostController,
     jobRepository: JobRepository,
     companyRepository: CompanyRepository,
-    applicationRepository: ApplicationRepository
+    applicationRepository: ApplicationRepository,
+    userRepository: UserRepository
 ) {
     val items = listOf(
         BottomNavItem("job", Icons.Default.Work, "Jobs"),
@@ -55,13 +57,15 @@ fun BottomNavigationApp(
         "signup",
         "forgot_password",
         "employer_dashboard", // Add any employer-specific routes here
+        // Add other routes that shouldn't show nav bar (like detailed screens)
         "jobDetail/{jobId}",
         "applicationForm/{jobId}",
         "resume_form",
         "resume",
         "personal_information",
         "education_background",
-        "add_education"
+        "add_education",
+        "job_preferences"
     )
 
     val shouldShowNavBar = routesWithoutNavBar.none { route ->
@@ -82,7 +86,8 @@ fun BottomNavigationApp(
                 navController = navController,
                 jobRepository = jobRepository,
                 companyRepository = companyRepository,
-                applicationRepository = applicationRepository
+                applicationRepository = applicationRepository,
+                userRepository = userRepository
             )
         }
     } else {
@@ -100,22 +105,12 @@ fun BottomNavigationApp(
                             icon = {
                                 Icon(
                                     imageVector = item.icon,
-                                    contentDescription = item.label,
-                                    tint = if (currentDestination?.hierarchy?.any { it.route == item.route } == true) {
-                                        Color.White
-                                    } else {
-                                        Color.Gray
-                                    }
+                                    contentDescription = item.label
                                 )
                             },
                             label = {
                                 Text(
-                                    text = item.label,
-                                    color = if (currentDestination?.hierarchy?.any { it.route == item.route } == true) {
-                                        Color.White
-                                    } else {
-                                        Color.Gray
-                                    }
+                                    text = item.label
                                 )
                             },
                             selected = currentDestination?.hierarchy?.any { it.route == item.route } == true,
@@ -129,9 +124,9 @@ fun BottomNavigationApp(
                                 }
                             },
                             colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = Color.White,
+                                selectedIconColor = MaterialTheme.colorScheme.surfaceDim,
                                 unselectedIconColor = Color.Gray,
-                                selectedTextColor = Color.White,
+                                selectedTextColor = MaterialTheme.colorScheme.surfaceDim,
                                 unselectedTextColor = Color.Gray,
                                 indicatorColor = Color.Transparent
                             )
@@ -148,7 +143,8 @@ fun BottomNavigationApp(
                     navController = navController,
                     jobRepository = jobRepository,       // <<--- PASS REPOSITORIES TO NAVGRAPH
                     companyRepository = companyRepository, // <<--- PASS REPOSITORIES TO NAVGRAPH
-                    applicationRepository = applicationRepository
+                    applicationRepository = applicationRepository,
+                    userRepository = userRepository
                 )
             }
         }

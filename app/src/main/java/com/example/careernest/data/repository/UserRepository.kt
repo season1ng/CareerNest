@@ -10,6 +10,7 @@ interface UserRepository {
     suspend fun createUser(user: User)
     suspend fun deleteUser(userId: String)
     fun getUserFlow(userId: String): StateFlow<User>
+    suspend fun incrementPendingApplications(userId: String)
 }
 
 class FakeUserRepository : UserRepository {
@@ -38,6 +39,10 @@ class FakeUserRepository : UserRepository {
     }
 
     override suspend fun deleteUser(userId: String) {
+        _user.value = User()
+    }
+
+    override suspend fun incrementPendingApplications(userId: String) {
         _user.value = User()
     }
 

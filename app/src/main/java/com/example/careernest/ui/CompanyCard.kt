@@ -14,6 +14,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
 import com.example.careernest.data.model.Company
 
 @Composable
@@ -24,7 +25,10 @@ fun CompanyCard(company: Company, onViewClick: () -> Unit) {
             .fillMaxWidth()
             .height(200.dp),
         shape = MaterialTheme.shapes.medium,
-        elevation = CardDefaults.cardElevation(4.dp)
+        elevation = CardDefaults.cardElevation(4.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface
+        )
     ) {
         Column(
             modifier = Modifier
@@ -41,18 +45,13 @@ fun CompanyCard(company: Company, onViewClick: () -> Unit) {
                 // Placeholder Logo
                 Box(
                     modifier = Modifier
-                        .size(48.dp)
-                        .background(
-                            color = MaterialTheme.colorScheme.primary,
-                            shape = RoundedCornerShape(8.dp)
-                        ),
+                        .size(65.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(
-                        text = company.name.firstOrNull()?.toString()?.uppercase() ?: "C",
-                        color = Color.White,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 20.sp
+                    AsyncImage(
+                        model = company.logoUrl,
+                        contentDescription = "Company Logo",
+                        modifier = Modifier.size(65.dp) // shrink image inside the box
                     )
                 }
 
@@ -66,7 +65,7 @@ fun CompanyCard(company: Company, onViewClick: () -> Unit) {
                 )
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
             // Rating and Reviews
             Row(
@@ -113,7 +112,7 @@ fun CompanyCard(company: Company, onViewClick: () -> Unit) {
                 onClick = onViewClick,
                 modifier = Modifier
                     .align(Alignment.CenterHorizontally)
-                    .height(36.dp)
+                    .height(30.dp)
                     .width(120.dp),
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp)
             ) {

@@ -24,10 +24,13 @@ import com.example.careernest.data.repository.CompanyRepository
 import com.example.careernest.data.repository.FakeApplicationRepository
 import com.example.careernest.data.repository.FakeCompanyRepository
 import com.example.careernest.data.repository.FakeJobRepository
+import com.example.careernest.data.repository.FakeUserRepository
 import com.example.careernest.data.repository.FirebaseApplicationRepository
 import com.example.careernest.data.repository.FirebaseCompanyRepository
 import com.example.careernest.data.repository.FirebaseJobRepository
+import com.example.careernest.data.repository.FirebaseUserRepository
 import com.example.careernest.data.repository.JobRepository
+import com.example.careernest.data.repository.UserRepository
 import com.example.careernest.ui.NavGraph
 import com.example.careernest.ui.theme.CareerNestTheme
 import com.example.careernest.ui.components.BottomNavigationApp
@@ -38,6 +41,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var jobRepository: JobRepository
     private lateinit var companyRepository: CompanyRepository
     private lateinit var applicationRepository: ApplicationRepository
+    private lateinit var userRepository: UserRepository
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -47,6 +51,7 @@ class MainActivity : ComponentActivity() {
         jobRepository = FirebaseJobRepository(firestoreInstance) // Pass it to your FirebaseJobRepository
         companyRepository = FirebaseCompanyRepository(firestoreInstance)
         applicationRepository = FirebaseApplicationRepository(firestoreInstance)
+        userRepository = FirebaseUserRepository(firestoreInstance)
 
         setContent {
             CareerNestTheme {
@@ -65,7 +70,8 @@ class MainActivity : ComponentActivity() {
                         navController = navController,
                         jobRepository = jobRepository,
                         companyRepository = companyRepository,
-                        applicationRepository = applicationRepository
+                        applicationRepository = applicationRepository,
+                        userRepository = userRepository
                     )
                 }
             }
@@ -78,7 +84,8 @@ fun JobApp(
     // <<--- IMPORTANT CHANGE: JobApp now accepts repositories
     jobRepository: JobRepository,
     companyRepository: CompanyRepository,
-    applicationRepository: ApplicationRepository
+    applicationRepository: ApplicationRepository,
+    userRepository: UserRepository
 ) {
     Surface(color = MaterialTheme.colorScheme.background) {
         val navController = rememberNavController()
@@ -86,7 +93,8 @@ fun JobApp(
             navController = navController,
             jobRepository = jobRepository,
             companyRepository = companyRepository,
-            applicationRepository = applicationRepository
+            applicationRepository = applicationRepository,
+            userRepository = userRepository
         )
     }
 }
@@ -100,7 +108,8 @@ fun JobAppCompactPreview() {
             JobApp(
                 jobRepository = FakeJobRepository(),       // Use Fake for preview
                 companyRepository = FakeCompanyRepository(), // Use Fake for preview
-                applicationRepository = FakeApplicationRepository()
+                applicationRepository = FakeApplicationRepository(),
+                userRepository = FakeUserRepository()
             )
         }
     }

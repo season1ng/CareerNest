@@ -6,11 +6,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.careernest.auth.AuthManager
 import com.example.careernest.data.model.User
-import com.example.careernest.data.repository.FirebaseUserRepository
 import com.example.careernest.data.repository.UserRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
 import java.io.File
 import java.io.FileOutputStream
@@ -21,7 +22,7 @@ import java.io.ByteArrayOutputStream
 import android.graphics.BitmapFactory
 
 class UserViewModel(
-    private val userRepository: UserRepository = FirebaseUserRepository(),
+    private val userRepository: UserRepository,
     private val authManager: AuthManager
 ) : ViewModel() {
 
@@ -37,22 +38,22 @@ class UserViewModel(
     val errorMessage: StateFlow<String?> = _errorMessage.asStateFlow()
 
     private val _formState = MutableStateFlow(FormState())
-    val formState: StateFlow<FormState> = _formState.asStateFlow()
 
     init {
-        loadUser()
-    }
-
-    private fun loadUser() {
         viewModelScope.launch {
-            _isLoading.value = true
-            try {
-                userRepository.getUser(currentUserId)
-            } catch (e: Exception) {
-                _errorMessage.value = "Failed to load user data: ${e.message}"
-            } finally {
-                _isLoading.value = false
-            }
+            _isLoading.value = true // Indicate initial loading
+            userRepository.getUserFlow(currentUserId)
+                .onStart { _isLoading.value = true } // Also can be set here
+                .catch { e ->
+                    _errorMessage.value = "Failed to load user data: ${e.message}"
+                    _isLoading.value = false
+                }
+                .collect { R_user -> // Renamed to avoid confusion with the val user
+                    _user.value = R_user // Update internal _user if needed
+                    _isLoading.value = false // Data received
+                    // If initializing formState based on user data:
+                    // initializeForm(R_user.firstName, R_user.lastName, ...)
+                }
         }
     }
 

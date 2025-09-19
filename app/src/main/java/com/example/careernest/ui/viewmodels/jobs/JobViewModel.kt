@@ -11,8 +11,11 @@ import com.example.careernest.data.model.Job
 import com.example.careernest.data.repository.ApplicationRepository
 import com.example.careernest.data.repository.CompanyRepository
 import com.example.careernest.data.repository.JobRepository
+import com.example.careernest.data.repository.UserRepository
 import com.example.careernest.ui.JobUiState
 import com.example.careernest.ui.screens.jobs.SearchMode
+import com.google.firebase.Firebase
+import com.google.firebase.firestore.firestore
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -23,6 +26,7 @@ class JobViewModel(
     private val jobRepository: JobRepository,
     private val companyRepository: CompanyRepository,
     private val applicationRepository: ApplicationRepository,
+    private val userRepository: UserRepository,
     private val savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
@@ -123,6 +127,43 @@ class JobViewModel(
                     errorMessage = "Failed to load jobs."
                 )
                 // Handle error - you might want to add error state
+            }
+        }
+    }
+
+    fun loadCompanyById(companyId: String) {
+        viewModelScope.launch {
+            try {
+                _uiState.value = _uiState.value.copy(isLoading = true)
+                val company = companyRepository.getCompanyById(companyId)
+                val currentCompanies = _uiState.value.companies.toMutableList()
+
+                // Add company if not already in list
+                if (currentCompanies.none { it.id == companyId }) {
+                    if (company != null) {
+                        currentCompanies.add(company)
+                    }
+                }
+
+                _uiState.value = _uiState.value.copy(
+                    companies = currentCompanies,
+                    isLoading = false
+                )
+            } catch (e: Exception) {
+                _uiState.value = _uiState.value.copy(isLoading = false)
+                Log.e("JobViewModel", "Error loading company", e)
+            }
+        }
+    }
+
+    fun loadJobsByCompany(companyId: String) {
+        viewModelScope.launch {
+            try {
+                val allJobs = jobRepository.getJobs()
+                val companyJobs = allJobs.filter { it.companyId == companyId }
+                _uiState.value = _uiState.value.copy(jobs = companyJobs)
+            } catch (e: Exception) {
+                Log.e("JobViewModel", "Error loading company jobs", e)
             }
         }
     }
@@ -321,10 +362,15 @@ class JobViewModel(
                     status = ApplicationStatus.PENDING
                 )
                 applicationRepository.submitApplication(application)
+                userRepository.incrementPendingApplications(userId)
             } catch (e: Exception) {
                 // handle error
             }
         }
+    }
+
+    fun selectJob(job: Job) {
+        _uiState.value = _uiState.value.copy(selectedJob = job)
     }
 
     //USED FOR ADD SAMPLE DATA

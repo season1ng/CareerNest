@@ -89,7 +89,7 @@ fun JobScreen(
                     fontSize = 15.sp,
                     textAlign = TextAlign.Center,
                     color = if (currentSearchMode == SearchMode.JOB)
-                        Color.White
+                        MaterialTheme.colorScheme.onPrimary
                     else
                         MaterialTheme.colorScheme.onSurface
                 )
@@ -117,7 +117,7 @@ fun JobScreen(
                     fontSize = 15.sp,
                     textAlign = TextAlign.Center,
                     color = if (currentSearchMode == SearchMode.COMPANY)
-                        Color.White
+                        MaterialTheme.colorScheme.onPrimary
                     else
                         MaterialTheme.colorScheme.onSurface
                 )
@@ -301,7 +301,7 @@ fun JobScreen(
                             CompanyCard(
                                 company = company,
                                 onViewClick = {
-                                    // Navigate to company details
+                                    navController.navigate("company_detail/${company.id}")
                                 }
                             )
                             Spacer(Modifier.height(20.dp))
@@ -330,7 +330,11 @@ fun JobScreen(
                                 job = job,
                                 onApplyClick = {
                                     navController.navigate("jobDetail/${job.id}")
-                                }
+                                },
+                                modifier = Modifier
+                                    .padding(8.dp)
+                                    .fillMaxWidth()
+                                    .height(250.dp)
                             )
                             Spacer(Modifier.height(20.dp))
                         }

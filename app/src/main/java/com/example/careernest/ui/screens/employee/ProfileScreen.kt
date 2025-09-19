@@ -55,10 +55,10 @@ fun ProfileScreen(
     val user by userViewModel.user.collectAsState()
     val context = LocalContext.current
     val isLoading by userViewModel.isLoading.collectAsState()
-    
+
     // State for showing profile picture options
     var showProfilePictureDialog by remember { mutableStateOf(false) }
-    
+
     // Image picker launcher
     val imagePickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
@@ -105,7 +105,6 @@ fun ProfileScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding) // Apply padding from the Scaffold
-                .background(Color(0xFFF5F5F5))
         ) {
             // Your beautifully designed profile content goes here.
             // No changes needed below this line in terms of logic.
@@ -123,6 +122,9 @@ fun ProfileScreen(
                 // ... (The rest of your excellent UI code) ...
                 Column(modifier = Modifier.padding(20.dp)){
                     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically){
+                        Box(modifier = Modifier.size(80.dp).clip(CircleShape).background(MaterialTheme.colorScheme.onPrimary), contentAlignment = Alignment.Center){
+                            Icon(Icons.Default.Person, contentDescription = "Profile", modifier = Modifier.size(40.dp), tint = MaterialTheme.colorScheme.primary)
+                        }
                         // Profile Picture with click functionality
                         ProfilePictureComponent(
                             user = user,
@@ -132,16 +134,16 @@ fun ProfileScreen(
                         )
                         Spacer(modifier = Modifier.width(16.dp))
                         Column {
-                            Text(text = if (user.firstName.isNotEmpty() && user.lastName.isNotEmpty()) { "${user.firstName} ${user.lastName}" } else { "Your Name" }, color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-                            Text(text = user.email.ifEmpty { "your.email@example.com" }, color = Color.White.copy(alpha = 0.8f), fontSize = 16.sp)
+                            Text(text = if (user.firstName.isNotEmpty() && user.lastName.isNotEmpty()) { "${user.firstName} ${user.lastName}" } else { "Your Name" }, color = MaterialTheme.colorScheme.onPrimary, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                            Text(text = user.email.ifEmpty { "your.email@example.com" }, color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f), fontSize = 16.sp)
                         }
                     }
                     Spacer(modifier = Modifier.height(20.dp))
-                    Card(modifier = Modifier.fillMaxWidth().clickable { navController.navigate("application") }, colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = 0.9f)), shape = RoundedCornerShape(8.dp)){
+                    Card(modifier = Modifier.fillMaxWidth().clickable { navController.navigate("application") }, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.9f)), shape = RoundedCornerShape(8.dp)){
                         Row(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically){
-                            Icon(Icons.Default.Folder, contentDescription = "Application", tint = Color.Black, modifier = Modifier.size(24.dp))
+                            Icon(Icons.Default.Folder, contentDescription = "Application", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
                             Spacer(modifier = Modifier.width(12.dp))
-                            Text(text = "Application", color = Color.Black, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                            Text(text = "Application", color = MaterialTheme.colorScheme.primary, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
                         }
                     }
                     Spacer(modifier = Modifier.height(12.dp))
@@ -153,7 +155,7 @@ fun ProfileScreen(
                 }
             }
             Spacer(modifier = Modifier.height(24.dp))
-            Text(text = "Personal", modifier = Modifier.padding(horizontal = 16.dp), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color.Black)
+            Text(text = "Personal", modifier = Modifier.padding(horizontal = 16.dp), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
             Spacer(modifier = Modifier.height(16.dp))
             Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)){
                 ProfileOption(icon = Icons.Default.Person, title = "Personal information", onClick = { navController.navigate("personal_information") })
@@ -163,7 +165,7 @@ fun ProfileScreen(
             }
         }
     }
-    
+
     // Profile Picture Options Dialog
     if (showProfilePictureDialog) {
         ProfilePictureOptionsDialog(
@@ -217,7 +219,7 @@ fun ProfilePictureComponent(
                 }
             }
         }
-        
+
         // Show loading indicator or camera icon overlay
         Box(
             modifier = Modifier
@@ -259,7 +261,7 @@ fun ProfilePictureOptionsDialog(
             Column {
                 Text("Choose an option:")
                 Spacer(modifier = Modifier.height(16.dp))
-                
+
                 // Select from Gallery option
                 Row(
                     modifier = Modifier
@@ -279,7 +281,7 @@ fun ProfilePictureOptionsDialog(
                         fontSize = 16.sp
                     )
                 }
-                
+
                 // Delete option (only show if user has a profile picture)
                 if (hasProfilePicture) {
                     Row(
@@ -315,7 +317,7 @@ fun ProfilePictureOptionsDialog(
 @Composable
 fun ApplicationStat(label: String, value: String, valueColor: Color){
     Row(verticalAlignment = Alignment.CenterVertically){
-        Text(text = label, color = Color.White, fontSize = 14.sp)
+        Text(text = label, color = MaterialTheme.colorScheme.onPrimary, fontSize = 14.sp)
         Spacer(modifier = Modifier.width(4.dp))
         Text(text = value, color = valueColor, fontSize = 14.sp, fontWeight = FontWeight.Bold)
     }

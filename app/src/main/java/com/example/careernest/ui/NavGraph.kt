@@ -47,19 +47,24 @@ import com.example.careernest.ui.viewmodels.employee.JobPreferencesViewModel
 import com.example.careernest.ui.viewmodels.jobs.JobViewModel
 import com.example.careernest.ui.viewmodels.employee.ResumeViewModel
 import com.example.careernest.ui.viewmodels.employee.UserViewModel
-// File upload-related imports removed
-// import java.net.URLDecoder
-// import java.nio.charset.StandardCharsets
+import com.google.firebase.Firebase
+import com.google.firebase.auth.auth
+import java.net.URLDecoder
+import java.nio.charset.StandardCharsets
+import androidx.compose.ui.platform.LocalContext
+import com.example.careernest.data.repository.UserRepository
 import com.example.careernest.ui.screens.JobPreferencesViewModelFactory
 import com.example.careernest.ui.screens.ResumeViewModelFactory
 import com.example.careernest.ui.screens.UserViewModelFactory
+import com.example.careernest.ui.screens.jobs.CompanyDetailScreen
 
 @Composable
 fun NavGraph(
     navController: NavHostController,
     jobRepository: JobRepository,
     companyRepository: CompanyRepository,
-    applicationRepository : ApplicationRepository
+    applicationRepository : ApplicationRepository,
+    userRepository: UserRepository
 ){
     val authManager = remember { AuthManager() }
     val currentUserId = authManager.getCurrentUserId() ?: authManager.getMockUserId()
@@ -106,6 +111,7 @@ fun NavGraph(
                             jobRepository = jobRepository,
                             companyRepository = companyRepository,
                             applicationRepository = applicationRepository,
+                            userRepository = userRepository,
                             savedStateHandle = savedStateHandle
                         ) as T
                     }
@@ -240,6 +246,7 @@ fun NavGraph(
                             jobRepository = jobRepository,
                             companyRepository = companyRepository,
                             applicationRepository = applicationRepository,
+                            userRepository = userRepository,
                             savedStateHandle = savedStateHandle
                         ) as T
                     }
@@ -298,7 +305,6 @@ fun NavGraph(
         composable("resume_form") {
             ResumeFormScreen(navController = navController, resumeViewModel = resumeViewModel)
         }
-        // File upload screens removed - edit_resume and resume_viewer routes deleted
         composable("jobDetail/{jobId}") { backStackEntry ->
             val jobId = backStackEntry.arguments?.getString("jobId") ?: return@composable
 
@@ -313,6 +319,7 @@ fun NavGraph(
                             jobRepository = jobRepository,
                             companyRepository = companyRepository,
                             applicationRepository = applicationRepository,
+                            userRepository = userRepository,
                             savedStateHandle = savedStateHandle
                         ) as T
                     }
@@ -324,6 +331,30 @@ fun NavGraph(
                 jobId = jobId,
                 viewModel = viewModel
             )
+        }
+        composable(
+            "company_detail/{companyId}",
+            arguments = listOf(navArgument("companyId") { type = NavType.StringType })
+        ) { backStackEntry ->
+            val companyId = backStackEntry.arguments?.getString("companyId") ?: ""
+            val viewModel: JobViewModel = viewModel(
+                factory = object : ViewModelProvider.Factory {
+                    override fun <T : ViewModel> create(
+                        modelClass: Class<T>,
+                        extras: CreationExtras
+                    ): T {
+                        val savedStateHandle = extras.createSavedStateHandle()
+                        return JobViewModel(
+                            jobRepository = jobRepository,
+                            companyRepository = companyRepository,
+                            applicationRepository = applicationRepository,
+                            userRepository = userRepository,
+                            savedStateHandle = savedStateHandle
+                        ) as T
+                    }
+                }
+            )
+            CompanyDetailScreen(navController, viewModel, companyId)
         }
         composable(
             "applicationForm/{jobId}",
@@ -342,6 +373,7 @@ fun NavGraph(
                             jobRepository = jobRepository,
                             companyRepository = companyRepository,
                             applicationRepository = applicationRepository,
+                            userRepository = userRepository,
                             savedStateHandle = savedStateHandle
                         ) as T
                     }
