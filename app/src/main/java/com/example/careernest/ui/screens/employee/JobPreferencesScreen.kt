@@ -14,6 +14,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -36,27 +37,33 @@ fun JobPreferencesScreen(
 
     val jobPreferences by jobPreferencesViewModel.jobPreferences.collectAsState()
 
-    var selectedAvailability by remember { mutableStateOf("") }
-    var selectedWorkTypes by remember { mutableStateOf(listOf<String>()) }
-    var preferredLocation by remember { mutableStateOf("") }
-    var selectedSalaryType by remember { mutableStateOf("Monthly") }
-    var salaryAmount by remember { mutableStateOf("") }
-    var salaryError by remember { mutableStateOf<String?>(null) }
-    var selectedClassifications by remember { mutableStateOf(listOf<String>()) }
+    var selectedAvailability by rememberSaveable { mutableStateOf("") }
+    var selectedWorkTypes by rememberSaveable { mutableStateOf(listOf<String>()) }
+    var preferredLocation by rememberSaveable { mutableStateOf("") }
+    var selectedSalaryType by rememberSaveable { mutableStateOf("Monthly") }
+    var salaryAmount by rememberSaveable { mutableStateOf("") }
+    var salaryError by rememberSaveable { mutableStateOf<String?>(null) }
+    var selectedClassifications by rememberSaveable { mutableStateOf(listOf<String>()) }
 
     var availabilityExpanded by remember { mutableStateOf(false) }
     var workTypesExpanded by remember { mutableStateOf(false) }
     var locationsExpanded by remember { mutableStateOf(false) }
     var salaryExpanded by remember { mutableStateOf(false) }
     var classificationsExpanded by remember { mutableStateOf(false) }
+    
+    // Flag to prevent overriding user input after initial load
+    var isInitialized by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(jobPreferences) {
-        selectedAvailability = jobPreferences.availability
-        selectedWorkTypes = jobPreferences.preferredWorkTypes ?: listOf()
-        preferredLocation = jobPreferences.preferredLocations
-        selectedSalaryType = jobPreferences.salaryType
-        salaryAmount = jobPreferences.salaryExpectation
-        selectedClassifications = jobPreferences.classificationsOfInterest ?: listOf()
+        if (!isInitialized) {
+            selectedAvailability = jobPreferences.availability
+            selectedWorkTypes = jobPreferences.preferredWorkTypes ?: listOf()
+            preferredLocation = jobPreferences.preferredLocations
+            selectedSalaryType = jobPreferences.salaryType
+            salaryAmount = jobPreferences.salaryExpectation
+            selectedClassifications = jobPreferences.classificationsOfInterest ?: listOf()
+            isInitialized = true
+        }
     }
 
     val availabilityOptions = listOf("Now", "2 weeks", "4 weeks", "8 weeks", "12+ weeks")
@@ -159,7 +166,9 @@ fun JobPreferencesScreen(
                     shape = RoundedCornerShape(12.dp),
                     colors = OutlinedTextFieldDefaults.colors(
                         unfocusedContainerColor = Color.White,
-                        focusedContainerColor = Color.White
+                        focusedContainerColor = Color.White,
+                        focusedTextColor = Color.Black,
+                        unfocusedTextColor = Color.Black
                     )
                 )
             }
@@ -210,7 +219,9 @@ fun JobPreferencesScreen(
                     shape = RoundedCornerShape(12.dp),
                     colors = OutlinedTextFieldDefaults.colors(
                         unfocusedContainerColor = Color.White,
-                        focusedContainerColor = Color.White
+                        focusedContainerColor = Color.White,
+                        focusedTextColor = Color.Black,
+                        unfocusedTextColor = Color.Black
                     ),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     isError = salaryError != null
