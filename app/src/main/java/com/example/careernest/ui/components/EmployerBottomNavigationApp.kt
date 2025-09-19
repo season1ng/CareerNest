@@ -26,7 +26,8 @@ data class EmployerBottomNavItem(
 
 @Composable
 fun EmployerBottomNavigationApp(
-    navController: NavHostController
+    navController: NavHostController,
+    onSignOut: () -> Unit = {}
 ) {
     val items = listOf(
         EmployerBottomNavItem("myJobs", Icons.Default.Work, "Job Management"),
@@ -81,7 +82,10 @@ fun EmployerBottomNavigationApp(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            EmployerNavGraph(navController = navController)
+            EmployerNavGraph(
+                navController = navController,
+                onSignOut = onSignOut
+            )
         }
     }
 }

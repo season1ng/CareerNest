@@ -16,7 +16,8 @@ import com.example.careernest.ui.screens.employer.*
 @Composable
 fun EmployerNavGraph(
     navController: NavHostController,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onSignOut: () -> Unit = {}
 ) {
     val authManager = remember { AuthManager() }
     val currentUserId = authManager.getCurrentUserId() ?: authManager.getMockUserId()
@@ -56,6 +57,7 @@ fun EmployerNavGraph(
             CompanyProfileScreen(
                 companyId = currentUserId, // TODO: pass logged-in companyId dynamically
                 onEditProfile = { navController.navigate("edit_profile/{$currentUserId}") },
+                onSignOut = onSignOut
             )
         }
 

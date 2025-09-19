@@ -176,7 +176,13 @@ class MainActivity : ComponentActivity() {
                         composable("employer_app") {
                             val employerNavController = rememberNavController()
                             EmployerBottomNavigationApp(
-                                navController = employerNavController
+                                navController = employerNavController,
+                                onSignOut = {
+                                    // Navigate back to auth when user signs out
+                                    navController.navigate("auth") {
+                                        popUpTo("employee_app") { inclusive = true }
+                                    }
+                                }
                             )
                         }
                     }

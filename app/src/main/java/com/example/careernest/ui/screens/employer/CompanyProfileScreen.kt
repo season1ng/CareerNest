@@ -8,6 +8,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Star
@@ -35,7 +36,8 @@ fun CompanyProfileScreen(
     onEditProfile: (() -> Unit)? = null,
     companyViewModel: CompanyViewModel = viewModel(
         factory = CompanyViewModelFactory(FirebaseCompanyRepository(FirebaseFirestore.getInstance()))
-    )
+    ),
+    onSignOut: () -> Unit = {}
 ) {
     val company by companyViewModel.company.collectAsState()
     var selectedTab by remember { mutableStateOf(0) }
@@ -138,6 +140,13 @@ fun CompanyProfileScreen(
                                     fontSize = 14.sp
                                 )
                             }
+                        }
+                        IconButton(onClick = onSignOut) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.Logout,
+                                contentDescription = "Sign Out",
+                                tint = MaterialTheme.colorScheme.surface
+                            )
                         }
                     }
                 }

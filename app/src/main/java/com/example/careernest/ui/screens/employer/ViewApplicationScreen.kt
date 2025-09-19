@@ -24,9 +24,13 @@ import com.example.careernest.data.model.ApplicationStatus
 import com.example.careernest.data.repository.FakeApplicationRepository
 import com.example.careernest.data.repository.FakeJobRepository
 import com.example.careernest.data.repository.FakeUserRepository
+import com.example.careernest.data.repository.FirebaseApplicationRepository
+import com.example.careernest.data.repository.FirebaseJobRepository
+import com.example.careernest.data.repository.FirebaseUserRepository
 import com.example.careernest.ui.viewmodels.employer.ApplicationWithUserDetails
 import com.example.careernest.ui.viewmodels.employer.ViewApplicantsViewModel
 import com.example.careernest.ui.viewmodels.employer.ViewApplicantsViewModelFactory
+import com.google.firebase.firestore.FirebaseFirestore
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -35,9 +39,9 @@ fun ViewApplicantsScreen(
     onBackClick: () -> Unit,
     viewModel: ViewApplicantsViewModel = viewModel(
         factory = ViewApplicantsViewModelFactory(
-            applicationRepository = FakeApplicationRepository(),
-            jobRepository = FakeJobRepository(),
-            userRepository = FakeUserRepository()
+            applicationRepository = FirebaseApplicationRepository(FirebaseFirestore.getInstance()),
+            jobRepository = FirebaseJobRepository(FirebaseFirestore.getInstance()),
+            userRepository = FirebaseUserRepository(FirebaseFirestore.getInstance())
         )
     )
 ) {
