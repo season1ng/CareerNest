@@ -56,13 +56,14 @@ fun BottomNavigationApp(
     val routesWithoutNavBar = listOf(
         "jobDetail/{jobId}",
         "applicationForm/{jobId}",
-        "resume_viewer/{filePath}/{fileName}/{fileType}",
-        "job_preferences",
+        "resume_form",
+        "resume",
         "personal_information",
         "education_background",
         "add_education",
-        "resume",
-        "edit_resume"
+        "edit_resume",
+        "resume_form",
+        "job_preferences"
     )
 
     val shouldShowNavBar = routesWithoutNavBar.none { route ->

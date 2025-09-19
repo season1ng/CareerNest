@@ -1,5 +1,7 @@
 package com.example.careernest.ui.viewmodels.employee
 
+import android.content.Context
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.careernest.auth.AuthManager
@@ -11,6 +13,13 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
+import java.io.File
+import java.io.FileOutputStream
+import java.io.InputStream
+import java.util.UUID
+import android.util.Base64
+import java.io.ByteArrayOutputStream
+import android.graphics.BitmapFactory
 
 class UserViewModel(
     private val userRepository: UserRepository,
@@ -158,6 +167,92 @@ class UserViewModel(
 
     fun clearError() {
         _errorMessage.value = null
+    }
+
+    fun updateProfilePicture(context: Context, imageUri: Uri) {
+        viewModelScope.launch {
+            _isLoading.value = true
+            _errorMessage.value = null
+
+            try {
+                // Convert image URI to Base64 string for storage
+                val base64Image = convertImageToBase64(context, imageUri)
+                
+                val currentUserData = user.value
+                val updatedUser = currentUserData.copy(
+                    profilePictureUrl = base64Image
+                )
+
+                userRepository.updateUser(updatedUser)
+            } catch (e: Exception) {
+                _errorMessage.value = "Failed to update profile picture: ${e.message}"
+            } finally {
+                _isLoading.value = false
+            }
+        }
+    }
+
+    fun deleteProfilePicture() {
+        viewModelScope.launch {
+            _isLoading.value = true
+            _errorMessage.value = null
+
+            try {
+                val currentUserData = user.value
+                val updatedUser = currentUserData.copy(
+                    profilePictureUrl = ""
+                )
+
+                userRepository.updateUser(updatedUser)
+            } catch (e: Exception) {
+                _errorMessage.value = "Failed to delete profile picture: ${e.message}"
+            } finally {
+                _isLoading.value = false
+            }
+        }
+    }
+
+    private fun convertImageToBase64(context: Context, imageUri: Uri): String {
+        return try {
+            val inputStream: InputStream? = context.contentResolver.openInputStream(imageUri)
+            val bytes = inputStream?.readBytes()
+            inputStream?.close()
+            
+            if (bytes != null) {
+                // Compress the image to reduce storage size
+                val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                val compressedBitmap = compressBitmap(bitmap, 512, 512) // Resize to max 512x512
+                
+                val outputStream = ByteArrayOutputStream()
+                compressedBitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG, 80, outputStream)
+                val compressedBytes = outputStream.toByteArray()
+                outputStream.close()
+                
+                Base64.encodeToString(compressedBytes, Base64.DEFAULT)
+            } else {
+                throw Exception("Failed to read image")
+            }
+        } catch (e: Exception) {
+            throw Exception("Error converting image: ${e.message}")
+        }
+    }
+    
+    private fun compressBitmap(bitmap: android.graphics.Bitmap, maxWidth: Int, maxHeight: Int): android.graphics.Bitmap {
+        val width = bitmap.width
+        val height = bitmap.height
+        
+        if (width <= maxWidth && height <= maxHeight) {
+            return bitmap
+        }
+        
+        val aspectRatio = width.toFloat() / height.toFloat()
+        val (newWidth, newHeight) = if (aspectRatio > 1) {
+            maxWidth to (maxWidth / aspectRatio).toInt()
+        } else {
+            (maxHeight * aspectRatio).toInt() to maxHeight
+        }
+        
+        return android.graphics.Bitmap.createScaledBitmap(bitmap, newWidth, newHeight, true)
     }
 }
 
