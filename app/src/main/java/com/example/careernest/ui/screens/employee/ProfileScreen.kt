@@ -41,22 +41,18 @@ import android.util.Base64
 import androidx.compose.ui.layout.ContentScale
 import com.example.careernest.data.model.User
 
-@OptIn(ExperimentalMaterial3Api::class) // <-- FIX #1: Add OptIn for experimental APIs
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProfileScreen(
     navController: NavController,
-    // It's better to receive the onSignedOut lambda from the NavGraph
     onSignedOut: () -> Unit,
     userViewModel: UserViewModel = viewModel(),
-    // --- FIX #2: Add ProfileViewModel for sign-out logic ---
     profileViewModel: ProfileViewModel = viewModel()
 ) {
-    // This part is correct for collecting user data
     val user by userViewModel.user.collectAsState()
     val context = LocalContext.current
     val isLoading by userViewModel.isLoading.collectAsState()
 
-    // State for showing profile picture options
     var showProfilePictureDialog by remember { mutableStateOf(false) }
 
     // Image picker launcher
@@ -68,16 +64,15 @@ fun ProfileScreen(
         }
     }
 
-    // --- FIX #3: Add logic to handle navigation after sign-out ---
     val signedOut by profileViewModel.signedOut.collectAsState()
     LaunchedEffect(signedOut) {
         if (signedOut) {
-            onSignedOut() // Call the navigation lambda from the NavGraph
-            profileViewModel.onNavigationHandled() // Reset the state
+            onSignedOut()
+            profileViewModel.onNavigationHandled()
         }
     }
 
-    Scaffold( // <-- FIX #4: Use Scaffold for a standard screen layout
+    Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text("Profile") },
@@ -90,7 +85,6 @@ fun ProfileScreen(
                     }
                 },
                 actions = {
-                    // --- FIX #5: Call onSignOutClicked on the ViewModel INSTANCE ---
                     IconButton(onClick = { profileViewModel.onSignOutClicked() }) {
                         Icon(
                             Icons.AutoMirrored.Filled.Logout,
@@ -104,12 +98,9 @@ fun ProfileScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding) // Apply padding from the Scaffold
+                .padding(padding)
         ) {
-            // Your beautifully designed profile content goes here.
-            // No changes needed below this line in terms of logic.
 
-            // Profile Header Card
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -119,13 +110,8 @@ fun ProfileScreen(
                     containerColor = MaterialTheme.colorScheme.primary
                 )
             ) {
-                // ... (The rest of your excellent UI code) ...
                 Column(modifier = Modifier.padding(20.dp)){
                     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically){
-                        Box(modifier = Modifier.size(80.dp).clip(CircleShape).background(MaterialTheme.colorScheme.onPrimary), contentAlignment = Alignment.Center){
-                            Icon(Icons.Default.Person, contentDescription = "Profile", modifier = Modifier.size(40.dp), tint = MaterialTheme.colorScheme.primary)
-                        }
-                        // Profile Picture with click functionality
                         ProfilePictureComponent(
                             user = user,
                             isLoading = isLoading,
@@ -166,7 +152,6 @@ fun ProfileScreen(
         }
     }
 
-    // Profile Picture Options Dialog
     if (showProfilePictureDialog) {
         ProfilePictureOptionsDialog(
             hasProfilePicture = user.profilePictureUrl.isNotEmpty(),
@@ -185,7 +170,6 @@ fun ProfileScreen(
     }
 }
 
-// ... ApplicationStat and ProfileOption composables remain the same ...
 @Composable
 fun ProfilePictureComponent(
     user: User,
@@ -201,7 +185,6 @@ fun ProfilePictureComponent(
         contentAlignment = Alignment.Center
     ) {
         if (user.profilePictureUrl.isNotEmpty()) {
-            // Display the profile picture from Base64 string
             val imageBytes = try {
                 Base64.decode(user.profilePictureUrl, Base64.DEFAULT)
             } catch (e: Exception) {
@@ -220,7 +203,6 @@ fun ProfilePictureComponent(
             }
         }
 
-        // Show loading indicator or camera icon overlay
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -262,7 +244,6 @@ fun ProfilePictureOptionsDialog(
                 Text("Choose an option:")
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Select from Gallery option
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -282,7 +263,6 @@ fun ProfilePictureOptionsDialog(
                     )
                 }
 
-                // Delete option (only show if user has a profile picture)
                 if (hasProfilePicture) {
                     Row(
                         modifier = Modifier
