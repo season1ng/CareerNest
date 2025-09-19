@@ -73,7 +73,7 @@ class MainActivity : ComponentActivity() {
 
                 val auth = FirebaseAuth.getInstance()
                 val currentUser = auth.currentUser
-                var startDestination by remember { mutableStateOf("auth") }
+                var startDestination by rememberSaveable { mutableStateOf("auth") }
 
                 LaunchedEffect(currentUser) {
                     if (currentUser != null) {

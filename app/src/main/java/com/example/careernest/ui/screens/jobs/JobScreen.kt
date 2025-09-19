@@ -36,7 +36,7 @@ enum class SearchMode {
 @Composable
 fun JobScreen(
     navController: NavController,
-    viewModel: JobViewModel = viewModel()
+    viewModel: JobViewModel
 ) {
     val uiState by viewModel.uiState.collectAsState()
     var showFilters by rememberSaveable { mutableStateOf(false) }

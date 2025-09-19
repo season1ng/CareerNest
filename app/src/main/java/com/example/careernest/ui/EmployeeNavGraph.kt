@@ -1,5 +1,6 @@
 package com.example.careernest.ui
 
+import JobViewModelFactory
 import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -76,27 +77,20 @@ fun EmployeeNavGraph(
             }
         }
     )
+    val jobViewModelFactory = JobViewModelFactory(
+        jobRepository,
+        companyRepository,
+        applicationRepository,
+        userRepository
+    )
 
     NavHost(navController = navController, startDestination = "job") {
-        composable("job") {
-            val viewModel: JobViewModel = viewModel(
-                factory = object : ViewModelProvider.Factory {
-                    override fun <T : ViewModel> create(
-                        modelClass: Class<T>,
-                        extras: CreationExtras
-                    ): T {
-                        val savedStateHandle = extras.createSavedStateHandle()
-                        return JobViewModel(
-                            jobRepository = jobRepository,
-                            companyRepository = companyRepository,
-                            applicationRepository = applicationRepository,
-                            userRepository = userRepository,
-                            savedStateHandle = savedStateHandle
-                        ) as T
-                    }
-                }
-            )
-            JobScreen(navController = navController, viewModel = viewModel)
+        composable("job") { navBackStackEntry ->
+            val parentEntry = remember(navBackStackEntry) {
+                navController.getBackStackEntry("job")
+            }
+            val jobViewModel: JobViewModel = viewModel(viewModelStoreOwner = parentEntry, factory = jobViewModelFactory)
+            JobScreen(navController = navController, viewModel = jobViewModel)
 
         }
 //        composable("chat") {

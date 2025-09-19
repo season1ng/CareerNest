@@ -1,5 +1,6 @@
 package com.example.careernest.ui.screens.employer
 
+import JobViewModelFactory
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -23,7 +24,6 @@ import com.example.careernest.data.repository.FirebaseCompanyRepository
 import com.example.careernest.data.repository.FirebaseJobRepository
 import com.example.careernest.data.repository.FirebaseUserRepository
 import com.example.careernest.ui.viewmodels.jobs.JobViewModel
-import com.example.careernest.ui.viewmodels.jobs.JobViewModelFactory
 import com.google.firebase.firestore.FirebaseFirestore
 
 @OptIn(ExperimentalMaterial3Api::class)

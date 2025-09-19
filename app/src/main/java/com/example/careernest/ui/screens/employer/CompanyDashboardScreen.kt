@@ -1,5 +1,6 @@
 package com.example.careernest.ui.screens.employer
 
+import JobViewModelFactory
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -30,7 +31,6 @@ import com.example.careernest.data.repository.FirebaseCompanyRepository
 import com.example.careernest.data.repository.FirebaseJobRepository
 import com.example.careernest.data.repository.FirebaseUserRepository
 import com.example.careernest.ui.viewmodels.jobs.JobViewModel
-import com.example.careernest.ui.viewmodels.jobs.JobViewModelFactory
 import com.example.careernest.ui.viewmodels.employer.CompanyViewModel
 import com.example.careernest.ui.viewmodels.employer.CompanyViewModelFactory
 import com.google.firebase.firestore.FirebaseFirestore
