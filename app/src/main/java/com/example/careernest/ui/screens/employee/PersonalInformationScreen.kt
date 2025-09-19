@@ -121,22 +121,14 @@ fun PersonalInformationScreen(
                 enabled = !isLoading
             )
 
-            // Email
+            // Email (view-only)
             PersonalInfoField(
                 label = "Email:",
                 value = personalUiState.email,
-                onValueChange = { personalInfoViewModel.updateEmail(it) },
+                onValueChange = {},
                 placeholder = "Enter email",
-                enabled = !isLoading
+                enabled = false
             )
-            personalUiState.emailError?.let { error ->
-                Text(
-                    text = error,
-                    color = Color.Red,
-                    fontSize = 12.sp,
-                    modifier = Modifier.padding(start = 8.dp, top = 2.dp)
-                )
-            }
 
             PersonalInfoField(
                 label = "Phone number:",
