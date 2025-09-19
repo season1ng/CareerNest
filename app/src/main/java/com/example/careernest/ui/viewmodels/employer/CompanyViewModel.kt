@@ -129,48 +129,35 @@ class CompanyViewModel(private val repository: CompanyRepository) : ViewModel() 
 
     // --- Updated saveProfile to handle all fields ---
     fun saveProfile() {
-        val currentUiState = _editProfileUiState.value
-        val companyId = companyIdForEdit ?: return // Safety check
+        val currentState = _editProfileUiState.value
+        val companyId = companyIdForEdit ?: return
 
         viewModelScope.launch {
-            _editProfileUiState.update { it.copy(isSaving = true, errorMessage = null) }
-
             try {
-                // Get the original company to preserve fields we don't edit (like rating)
-                val originalCompany = repository.getCompanyById(companyId)
+                _editProfileUiState.update { it.copy(isSaving = true) }
 
-                val updatedCompany = currentUiState.location.takeIf { it.isNotBlank() }?.let {
-                    originalCompany?.logoUrl?.let { it1 ->
-                        Company(
-                            id = companyId,
-                            name = currentUiState.name,
-                            description = currentUiState.description,
-                            rating = originalCompany?.rating ?: 0.0,
-                            reviewCount = originalCompany?.reviewCount ?: 0,
-                            industry = currentUiState.industry,
-                            location = it,
-                            founded = currentUiState.founded,
-                            employeeCount = currentUiState.employeeCount,
-                            specialties = currentUiState.specialties,
-                            logoUrl = it1 // Preserve existing logo
-                        )
-                    }
-                }
+                val updatedCompany = Company(
+                    id = companyId,
+                    name = currentState.name,
+                    description = currentState.description,
+                    industry = currentState.industry,
+                    location = currentState.location,
+                    founded = currentState.founded,
+                    employeeCount = currentState.employeeCount,
+                    specialties = currentState.specialties
+                )
 
-                if (updatedCompany != null) {
-                    repository.updateCompany(updatedCompany)
-                }
+                repository.updateCompany(updatedCompany)  // ✅ Firestore update
 
-                // Update the main company state as well so other screens reflect changes
+                // ✅ also update local states so UI refreshes instantly
                 _company.value = updatedCompany
-
                 _editProfileUiState.update { it.copy(isSaving = false) }
 
             } catch (e: Exception) {
                 _editProfileUiState.update {
                     it.copy(
                         isSaving = false,
-                        errorMessage = "Failed to save profile: ${e.message}"
+                        errorMessage = "Failed to save: ${e.message}"
                     )
                 }
             }

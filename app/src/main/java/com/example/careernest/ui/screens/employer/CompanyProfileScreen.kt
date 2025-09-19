@@ -22,8 +22,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.careernest.data.repository.FakeCompanyRepository
+import com.example.careernest.data.repository.FirebaseCompanyRepository
 import com.example.careernest.ui.viewmodels.employer.CompanyViewModel
 import com.example.careernest.ui.viewmodels.employer.CompanyViewModelFactory
+import com.google.firebase.firestore.FirebaseFirestore
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -32,7 +34,7 @@ fun CompanyProfileScreen(
     companyId: String,
     onEditProfile: (() -> Unit)? = null,
     companyViewModel: CompanyViewModel = viewModel(
-        factory = CompanyViewModelFactory(FakeCompanyRepository())
+        factory = CompanyViewModelFactory(FirebaseCompanyRepository(FirebaseFirestore.getInstance()))
     )
 ) {
     val company by companyViewModel.company.collectAsState()

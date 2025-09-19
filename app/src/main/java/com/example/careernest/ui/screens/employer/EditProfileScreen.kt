@@ -15,6 +15,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.careernest.ui.viewmodels.employer.CompanyViewModel
 import com.example.careernest.ui.viewmodels.employer.CompanyViewModelFactory
 import com.example.careernest.data.repository.FakeCompanyRepository
+import com.example.careernest.data.repository.FirebaseCompanyRepository
+import com.google.firebase.firestore.FirebaseFirestore
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -23,7 +25,7 @@ fun EditProfileScreen(
     onSave: () -> Unit,
     onBack: () -> Unit,
     companyViewModel: CompanyViewModel = viewModel(
-        factory = CompanyViewModelFactory(FakeCompanyRepository())
+        factory = CompanyViewModelFactory(FirebaseCompanyRepository(FirebaseFirestore.getInstance()))
     )
 ) {
     //  Collect the UI state from the ViewModel

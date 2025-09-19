@@ -1,12 +1,14 @@
 package com.example.careernest.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import com.example.careernest.auth.AuthManager
 import com.example.careernest.chatmodule.ChatScreen
 import com.example.careernest.chatmodule.ChatsScreen
 import com.example.careernest.ui.screens.employer.*
@@ -16,6 +18,8 @@ fun EmployerNavGraph(
     navController: NavHostController,
     modifier: Modifier = Modifier
 ) {
+    val authManager = remember { AuthManager() }
+    val currentUserId = authManager.getCurrentUserId() ?: authManager.getMockUserId()
     NavHost(
         navController = navController,
         startDestination = "myJobs", // ✅ start with Jobs
@@ -49,8 +53,8 @@ fun EmployerNavGraph(
         // ✅ Profile Tab now loads company profile
         composable("company_profile") {
             CompanyProfileScreen(
-                companyId = "1", // TODO: pass logged-in companyId dynamically
-                onEditProfile = { navController.navigate("edit_profile/1") },
+                companyId = currentUserId, // TODO: pass logged-in companyId dynamically
+                onEditProfile = { navController.navigate("edit_profile/{$currentUserId}") },
             )
         }
 
@@ -78,7 +82,7 @@ fun EmployerNavGraph(
         composable("edit_profile/{companyId}") { backStackEntry ->
             val companyId = backStackEntry.arguments?.getString("companyId") ?: ""
             EditProfileScreen(
-                companyId = companyId,
+                companyId = currentUserId,
                 onSave = { navController.popBackStack() },
                 onBack = { navController.popBackStack() }
             )
