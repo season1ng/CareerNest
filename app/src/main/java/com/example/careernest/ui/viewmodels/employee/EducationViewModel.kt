@@ -35,10 +35,10 @@ class EducationViewModel(
     ) {
         val newEducation = Education(
             id = UUID.randomUUID().toString(),
-            courseOrQualification = course,
+            degree = course, // Using degree field for courseOrQualification
             institution = institution,
-            expectedFinish = finishDate,
-            courseHighlights = highlights
+            endYear = finishDate, // Using endYear field for expectedFinish
+            department = highlights // Using department field for courseHighlights
         )
         viewModelScope.launch {
             repository.addEducation(userId, newEducation)
@@ -62,10 +62,10 @@ class EducationViewModel(
     ) {
         val updatedEducation = Education(
             id = id,
-            courseOrQualification = course,
+            degree = course, // Using degree field for courseOrQualification
             institution = institution,
-            expectedFinish = finishDate,
-            courseHighlights = highlights
+            endYear = finishDate, // Using endYear field for expectedFinish
+            department = highlights // Using department field for courseHighlights
         )
         viewModelScope.launch {
             repository.addEducation(userId, updatedEducation) // Overwrites the document in Firestore

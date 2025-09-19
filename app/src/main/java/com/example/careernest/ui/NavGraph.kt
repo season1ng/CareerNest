@@ -3,15 +3,24 @@ package com.example.careernest.ui
 import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.google.firebase.auth.FirebaseAuth
 import com.example.careernest.ui.screens.ChatScreenKS
 import com.example.careernest.chatmodule.ChatScreen
 import com.example.careernest.ui.screens.employee.ProfileScreen
+import com.example.careernest.ui.screens.employee.PersonalInformationScreen
+import com.example.careernest.ui.screens.employee.JobPreferencesScreen
+import com.example.careernest.ui.screens.employee.AddEducationScreen
+import com.example.careernest.ui.screens.employee.EducationBackgroundScreen
+import com.example.careernest.ui.screens.employee.ResumeScreen
+import com.example.careernest.ui.screens.employee.ResumeFormScreen
+import com.example.careernest.ui.screens.employee.ApplicationScreen
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.createSavedStateHandle
@@ -29,25 +38,18 @@ import com.example.careernest.ui.screens.ForgotPasswordScreen
 import com.example.careernest.ui.screens.jobs.ApplicationFormScreen
 import com.example.careernest.ui.screens.jobs.JobDetailScreen
 import com.example.careernest.ui.screens.jobs.JobScreen
-import com.example.careernest.ui.screens.employee.AddEducationScreen
-import com.example.careernest.ui.screens.employee.ApplicationScreen
-import com.example.careernest.ui.screens.employee.EditResumeScreen
-import com.example.careernest.ui.screens.employee.EducationBackgroundScreen
-import com.example.careernest.ui.screens.employee.JobPreferencesScreen
-import com.example.careernest.ui.screens.employee.PersonalInformationScreen
-import com.example.careernest.ui.screens.employee.ResumeScreen
-import com.example.careernest.ui.screens.employee.ResumeViewerScreen
+// File upload-related imports removed
+// import com.example.careernest.ui.screens.employee.EditResumeScreen
+// import com.example.careernest.ui.screens.employee.ResumeViewerScreen
 import com.example.careernest.ui.viewmodels.employee.ApplicationViewModel
 import com.example.careernest.ui.viewmodels.employee.EducationViewModel
 import com.example.careernest.ui.viewmodels.employee.JobPreferencesViewModel
 import com.example.careernest.ui.viewmodels.jobs.JobViewModel
 import com.example.careernest.ui.viewmodels.employee.ResumeViewModel
 import com.example.careernest.ui.viewmodels.employee.UserViewModel
-import com.google.firebase.Firebase
-import com.google.firebase.auth.auth
-import java.net.URLDecoder
-import java.nio.charset.StandardCharsets
-import androidx.compose.ui.platform.LocalContext
+// File upload-related imports removed
+// import java.net.URLDecoder
+// import java.nio.charset.StandardCharsets
 import com.example.careernest.ui.screens.JobPreferencesViewModelFactory
 import com.example.careernest.ui.screens.ResumeViewModelFactory
 import com.example.careernest.ui.screens.UserViewModelFactory
@@ -80,7 +82,7 @@ fun NavGraph(
         }
     )
 
-    val isUserLoggedIn = Firebase.auth.currentUser != null
+    val isUserLoggedIn = FirebaseAuth.getInstance().currentUser != null
 
     // Dynamically set the start destination based on the login status.
     val startDestination = if (isUserLoggedIn) {
@@ -293,26 +295,10 @@ fun NavGraph(
         composable("resume") {
             ResumeScreen(navController = navController, resumeViewModel = resumeViewModel)
         }
-        composable("edit_resume") {
-            EditResumeScreen(navController = navController, resumeViewModel = resumeViewModel)
+        composable("resume_form") {
+            ResumeFormScreen(navController = navController, resumeViewModel = resumeViewModel)
         }
-        composable("resume_viewer/{filePath}/{fileName}/{fileType}") { backStackEntry ->
-            val filePath = backStackEntry.arguments?.getString("filePath")?.let {
-                URLDecoder.decode(it, StandardCharsets.UTF_8.toString())
-            } ?: ""
-            val fileName = backStackEntry.arguments?.getString("fileName")?.let {
-                URLDecoder.decode(it, StandardCharsets.UTF_8.toString())
-            } ?: ""
-            val fileType = backStackEntry.arguments?.getString("fileType") ?: ""
-
-            ResumeViewerScreen(
-                navController = navController,
-                filePath = filePath,
-                fileName = fileName,
-                fileType = fileType,
-                resumeViewModel = resumeViewModel
-            )
-        }
+        // File upload screens removed - edit_resume and resume_viewer routes deleted
         composable("jobDetail/{jobId}") { backStackEntry ->
             val jobId = backStackEntry.arguments?.getString("jobId") ?: return@composable
 
