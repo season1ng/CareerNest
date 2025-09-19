@@ -10,6 +10,7 @@ interface UserRepository {
     suspend fun createUser(user: User)
     suspend fun deleteUser(userId: String)
     fun getUserFlow(userId: String): StateFlow<User>
+
 }
 
 class FakeUserRepository : UserRepository {

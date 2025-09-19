@@ -88,80 +88,179 @@ class FakeApplicationRepository : ApplicationRepository {
 
 // Extended FakeUserRepository with multiple users for testing
 class ExtendedFakeUserRepository : UserRepository {
-    private val users = mapOf(
-        "user1" to User(
-            id = "user1",
-            firstName = "John",
-            lastName = "Doe",
-            email = "john.doe@email.com",
-            phoneNumber = "+60 12-345-6789",
-            homeLocation = "Kuala Lumpur, Malaysia",
-            profilePictureUrl = "",
-            pendingApplications = 2,
-            successfulApplications = 1,
-            cancelledApplications = 0
+    private val users = mutableMapOf<String, MutableStateFlow<User>>(
+        "1" to MutableStateFlow(
+            User(
+                id = "1",
+                firstName = "Ahmad",
+                lastName = "Rahman",
+                email = "ahmad.rahman@email.com",
+                phoneNumber = "+60123456789",
+                homeLocation = "Kuala Lumpur, Malaysia",
+                pendingApplications = 2,
+                successfulApplications = 3,
+                cancelledApplications = 1,
+                jobPreferences = "Software Developer, Full-time, Kuala Lumpur",
+                skills = "Kotlin, Java, Android Development, React Native, Firebase",
+                experienceLevel = "Mid-level",
+                preferredSalaryRange = "RM 4000 - RM 6000",
+                availability = "2 weeks notice"
+            )
         ),
-        "user2" to User(
-            id = "user2",
-            firstName = "Jane",
-            lastName = "Smith",
-            email = "jane.smith@email.com",
-            phoneNumber = "+60 12-987-6543",
-            homeLocation = "Selangor, Malaysia",
-            profilePictureUrl = "",
-            pendingApplications = 0,
-            successfulApplications = 3,
-            cancelledApplications = 1
+        "2" to MutableStateFlow(
+            User(
+                id = "2",
+                firstName = "Siti",
+                lastName = "Aminah",
+                email = "siti.aminah@email.com",
+                phoneNumber = "+60187654321",
+                homeLocation = "Petaling Jaya, Selangor",
+                pendingApplications = 1,
+                successfulApplications = 5,
+                cancelledApplications = 0,
+                jobPreferences = "UI/UX Designer, Remote work, Part-time flexible",
+                skills = "Figma, Adobe XD, Photoshop, Illustrator, User Research, Prototyping",
+                experienceLevel = "Senior",
+                preferredSalaryRange = "RM 5000 - RM 8000",
+                availability = "Immediate"
+            )
         ),
-        "user3" to User(
-            id = "user3",
-            firstName = "Michael",
-            lastName = "Johnson",
-            email = "michael.johnson@email.com",
-            phoneNumber = "+60 12-555-1234",
-            homeLocation = "Penang, Malaysia",
-            profilePictureUrl = "",
-            pendingApplications = 1,
-            successfulApplications = 2,
-            cancelledApplications = 2
+        "3" to MutableStateFlow(
+            User(
+                id = "3",
+                firstName = "Lim",
+                lastName = "Wei Ming",
+                email = "lim.weiming@email.com",
+                phoneNumber = "+60198765432",
+                homeLocation = "Shah Alam, Selangor",
+                pendingApplications = 3,
+                successfulApplications = 1,
+                cancelledApplications = 2,
+                jobPreferences = "Data Analyst, Full-time, Selangor",
+                skills = "Python, SQL, Excel, Power BI, Data Visualization, Statistics",
+                experienceLevel = "Junior",
+                preferredSalaryRange = "RM 3000 - RM 4500",
+                availability = "1 month notice"
+            )
         ),
-        "user4" to User(
-            id = "user4",
-            firstName = "Sarah",
-            lastName = "Wilson",
-            email = "sarah.wilson@email.com",
-            phoneNumber = "+60 12-777-8888",
-            homeLocation = "Johor Bahru, Malaysia",
-            profilePictureUrl = "",
-            pendingApplications = 3,
-            successfulApplications = 4,
-            cancelledApplications = 1
+        "4" to MutableStateFlow(
+            User(
+                id = "4",
+                firstName = "Priya",
+                lastName = "Sharma",
+                email = "priya.sharma@email.com",
+                phoneNumber = "+60156789012",
+                homeLocation = "Cyberjaya, Selangor",
+                pendingApplications = 1,
+                successfulApplications = 7,
+                cancelledApplications = 1,
+                jobPreferences = "Project Manager, Hybrid work, Full-time",
+                skills = "Agile, Scrum, JIRA, Confluence, Risk Management, Team Leadership",
+                experienceLevel = "Senior",
+                preferredSalaryRange = "RM 6000 - RM 10000",
+                availability = "Immediate"
+            )
+        ),
+        "5" to MutableStateFlow(
+            User(
+                id = "5",
+                firstName = "Muhammad",
+                lastName = "Ali",
+                email = "muhammad.ali@email.com",
+                phoneNumber = "+60134567890",
+                homeLocation = "Setapak, Kuala Lumpur",
+                pendingApplications = 4,
+                successfulApplications = 2,
+                cancelledApplications = 3,
+                jobPreferences = "Marketing Executive, Full-time, Kuala Lumpur",
+                skills = "Digital Marketing, Social Media, SEO, Google Ads, Content Creation",
+                experienceLevel = "Mid-level",
+                preferredSalaryRange = "RM 3500 - RM 5000",
+                availability = "2 weeks notice"
+            )
+        ),
+        "6" to MutableStateFlow(
+            User(
+                id = "6",
+                firstName = "Lisa",
+                lastName = "Tan",
+                email = "lisa.tan@email.com",
+                phoneNumber = "+60167890123",
+                homeLocation = "Bangsar, Kuala Lumpur",
+                pendingApplications = 0,
+                successfulApplications = 4,
+                cancelledApplications = 1,
+                jobPreferences = "Accountant, Full-time, Remote work preferred",
+                skills = "QuickBooks, Excel, Financial Analysis, Tax Preparation, Auditing",
+                experienceLevel = "Mid-level",
+                preferredSalaryRange = "RM 4000 - RM 6000",
+                availability = "1 month notice"
+            )
+        ),
+        "7" to MutableStateFlow(
+            User(
+                id = "7",
+                firstName = "Raj",
+                lastName = "Kumar",
+                email = "raj.kumar@email.com",
+                phoneNumber = "+60145678901",
+                homeLocation = "Puchong, Selangor",
+                pendingApplications = 2,
+                successfulApplications = 6,
+                cancelledApplications = 2,
+                jobPreferences = "Software Engineer, Full-time, Tech company",
+                skills = "JavaScript, React, Node.js, Python, AWS, Docker, Git",
+                experienceLevel = "Senior",
+                preferredSalaryRange = "RM 7000 - RM 12000",
+                availability = "Immediate"
+            )
+        ),
+        "8" to MutableStateFlow(
+            User(
+                id = "8",
+                firstName = "Nurul",
+                lastName = "Huda",
+                email = "nurul.huda@email.com",
+                phoneNumber = "+60178901234",
+                homeLocation = "Ampang, Selangor",
+                pendingApplications = 1,
+                successfulApplications = 3,
+                cancelledApplications = 0,
+                jobPreferences = "HR Executive, Full-time, Selangor area",
+                skills = "Recruitment, Employee Relations, Payroll, HR Policies, Training",
+                experienceLevel = "Junior",
+                preferredSalaryRange = "RM 3000 - RM 4000",
+                availability = "2 weeks notice"
+            )
         )
     )
 
-    private val _currentUser = MutableStateFlow(users["user1"] ?: User())
-
     override suspend fun getUser(userId: String): User {
-        delay(100) // simulate network delay
-        return users[userId] ?: User()
+        return users[userId]?.value ?: throw NoSuchElementException("User not found: $userId")
     }
 
     override suspend fun updateUser(user: User) {
-        delay(100)
-        _currentUser.value = user
+        users[user.id]?.value = user
     }
 
     override suspend fun createUser(user: User) {
-        delay(100)
-        _currentUser.value = user
+        users[user.id] = MutableStateFlow(user)
     }
 
     override suspend fun deleteUser(userId: String) {
-        delay(100)
-        _currentUser.value = User()
+        users.remove(userId)
     }
 
     override fun getUserFlow(userId: String): StateFlow<User> {
-        return _currentUser
+        return users[userId] ?: throw NoSuchElementException("User not found: $userId")
+    }
+
+    // Additional helper method for getting all users (needed for matching)
+    suspend fun getAllUsers(): List<User> {
+        return users.values.map { it.value }
+    }
+
+    suspend fun getUserById(userId: String): User {
+        return getUser(userId)
     }
 }

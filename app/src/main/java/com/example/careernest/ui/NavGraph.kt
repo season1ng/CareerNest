@@ -28,10 +28,9 @@ import com.example.careernest.ui.screens.employee.PersonalInformationScreen
 import com.example.careernest.ui.screens.employee.ResumeScreen
 import com.example.careernest.ui.screens.employee.ResumeViewerScreen
 import com.example.careernest.ui.screens.employer.AddJobScreen
-import com.example.careernest.ui.screens.employer.ApplicantsScreen
 import com.example.careernest.ui.screens.employer.CompanyProfileScreen
 import com.example.careernest.ui.screens.employer.EditProfileScreen
-import com.example.careernest.ui.screens.employer.MatchedEmployeeScreen
+import com.example.careernest.ui.screens.employer.JobMatchedApplicantsScreen
 import com.example.careernest.ui.screens.employer.ReviewsScreen
 //import com.example.careernest.ui.screens.employer.ViewApplicationScreen
 import com.example.careernest.ui.viewmodels.employee.EducationViewModel

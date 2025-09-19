@@ -21,13 +21,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.careernest.data.model.ApplicationStatus
-import com.example.careernest.data.repository.ExtendedFakeUserRepository
 import com.example.careernest.data.repository.FakeApplicationRepository
 import com.example.careernest.data.repository.FakeJobRepository
 import com.example.careernest.data.repository.FakeUserRepository
 import com.example.careernest.ui.viewmodels.employer.ApplicationWithUserDetails
 import com.example.careernest.ui.viewmodels.employer.ViewApplicantsViewModel
 import com.example.careernest.ui.viewmodels.employer.ViewApplicantsViewModelFactory
+import com.example.careernest.data.repository.ExtendedFakeUserRepository
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
