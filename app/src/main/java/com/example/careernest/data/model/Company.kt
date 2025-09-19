@@ -8,9 +8,13 @@ data class Company(
 
     val name: String = "",
     val rating: Double = 0.0,
+    val email: String = "",
     val reviewCount: Int = 0,
     val description: String = "",
+    val specialties: String = "",
     val logoUrl: String = "",
     val location: String = "",
-    val industry: String = ""
+    val industry: String = "",
+    val userType: String = "",
+    val phoneNumber: String = ""
 )

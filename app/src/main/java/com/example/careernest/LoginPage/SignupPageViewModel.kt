@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import com.example.careernest.data.model.Company
 import com.example.careernest.data.model.User
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.auth
@@ -100,29 +101,57 @@ class SignUpPageViewModel : ViewModel() {
                 if (task.isSuccessful) {
                     val firebaseUser = auth.currentUser
                     if (firebaseUser != null) {
+                        if (uiState.userType == "Employee") {
+                            // --- 3. UPDATE THE USER OBJECT WITH THE NEW DATA --
+                            val newUser = User(
+                                id = firebaseUser.uid,
+                                email = uiState.username,
+                                userType = uiState.userType,
+                                firstName = uiState.firstName,
+                                lastName = uiState.lastName,
+                                phoneNumber = uiState.phoneNumber,
+                                homeLocation = uiState.homeLocation
+                            )
+                            // ---------------------------------------------------
 
-                        // --- 3. UPDATE THE USER OBJECT WITH THE NEW DATA ---
-                        val newUser = User(
-                            id = firebaseUser.uid,
-                            email = uiState.username,
-                            userType = uiState.userType,
-                            firstName = uiState.firstName,
-                            lastName = uiState.lastName,
-                            phoneNumber = uiState.phoneNumber,
-                            homeLocation = uiState.homeLocation
-                        )
-                        // ---------------------------------------------------
-
-                        db.collection("users").document(firebaseUser.uid)
-                            .set(newUser)
-                            .addOnSuccessListener {
-                                Log.d("SignUpVM", "User profile with all details created.")
-                                uiState = uiState.copy(isSignUpSuccessful = true, isLoading = false)
-                            }
-                            .addOnFailureListener { e ->
-                                Log.w("SignUpVM", "Error creating user profile", e)
-                                uiState = uiState.copy(errorMessage = "Could not save user profile.", isLoading = false)
-                            }
+                            db.collection("users").document(firebaseUser.uid)
+                                .set(newUser)
+                                .addOnSuccessListener {
+                                    Log.d("SignUpVM", "User profile with all details created.")
+                                    uiState =
+                                        uiState.copy(isSignUpSuccessful = true, isLoading = false)
+                                }
+                                .addOnFailureListener { e ->
+                                    Log.w("SignUpVM", "Error creating user profile", e)
+                                    uiState = uiState.copy(
+                                        errorMessage = "Could not save user profile.",
+                                        isLoading = false
+                                    )
+                                }
+                        } else if (uiState.userType == "Employer") {
+                            // --- Store Employer as Company in "companies" collection ---
+                            val newCompany = Company(
+                                id = firebaseUser.uid,
+                                email = uiState.username,
+                                name = "${uiState.firstName},",
+                                industry = " ${uiState.lastName}", // or ask company name separately
+                                location = uiState.homeLocation,
+                                userType = uiState.userType,
+                                phoneNumber = uiState.phoneNumber,
+                                description = "",
+                                logoUrl = ""
+                            )
+                            db.collection("companies").document(firebaseUser.uid)
+                                .set(newCompany)
+                                .addOnSuccessListener {
+                                    Log.d("SignUpVM", "Company profile created.")
+                                    uiState = uiState.copy(isSignUpSuccessful = true, isLoading = false)
+                                }
+                                .addOnFailureListener { e ->
+                                    Log.w("SignUpVM", "Error creating company profile", e)
+                                    uiState = uiState.copy(errorMessage = "Could not save company profile.", isLoading = false)
+                                }
+                        }
                     }
                 } else {
                     Log.w("SignUpViewModel", "createUserWithEmail:failure", task.exception)

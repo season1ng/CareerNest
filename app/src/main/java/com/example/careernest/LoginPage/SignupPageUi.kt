@@ -119,7 +119,11 @@ fun SignUpScreen(
                 OutlinedTextField(
                     value = uiState.firstName,
                     onValueChange = { signUpViewModel.onFirstNameChange(it) },
-                    label = { Text("First Name") },
+                    label = {
+                        Text(
+                            if (uiState.userType == "Employee") "First Name" else "Company Name"
+                        )
+                    },
                     modifier = Modifier.fillMaxWidth(),
                     isError = uiState.errorMessage != null,
                     colors = customTextFieldColors()
@@ -129,7 +133,11 @@ fun SignUpScreen(
                 OutlinedTextField(
                     value = uiState.lastName,
                     onValueChange = { signUpViewModel.onLastNameChange(it) },
-                    label = { Text("Last Name") },
+                    label = {
+                        Text(
+                            if (uiState.userType == "Employee") "Last Name" else "Industry"
+                        )
+                    },
                     modifier = Modifier.fillMaxWidth(),
                     isError = uiState.errorMessage != null,
                     colors = customTextFieldColors()

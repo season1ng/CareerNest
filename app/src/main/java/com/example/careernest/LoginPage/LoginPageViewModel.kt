@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import com.example.careernest.data.model.Company
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.auth
 //import com.google.firebase.firestore.auth.User
@@ -55,19 +56,26 @@ class LoginPageViewModel : ViewModel() {
 
                     val firebaseUser = auth.currentUser
                     if (firebaseUser != null) {
-                        db.collection("users").document(firebaseUser.uid).get()
+                        val collectionName = if (uiState.userType == "Employee") "users" else "companies"
+                        db.collection(collectionName).document(firebaseUser.uid).get()
                             .addOnSuccessListener { document ->
                                 if (document != null && document.exists()) {
-                                    // <-- FIX 2: This line will now work because 'User' is imported
-                                    val userProfile = document.toObject(User::class.java)
-
-                                    if (userProfile?.userType == uiState.userType) {
-                                        Log.d("LoginVM", "Authorization successful. User type matches.")
-                                        uiState = uiState.copy(isLoginSuccessful = true, isLoading = false)
+                                    if (uiState.userType == "Employer") {
+                                        val companyProfile = document.toObject(Company::class.java)
+                                        if (companyProfile?.userType == "Employer") {
+                                            uiState = uiState.copy(isLoginSuccessful = true, isLoading = false)
+                                        } else {
+                                            auth.signOut()
+                                            uiState = uiState.copy(errorMessage = "Incorrect user type selected.", isLoading = false)
+                                        }
                                     } else {
-                                        Log.w("LoginVM", "Authorization failed. User selected '${uiState.userType}' but is registered as '${userProfile?.userType}'.")
-                                        auth.signOut()
-                                        uiState = uiState.copy(errorMessage = "Incorrect user type selected.", isLoading = false)
+                                        val userProfile = document.toObject(User::class.java)
+                                        if (userProfile?.userType == uiState.userType) {
+                                            uiState = uiState.copy(isLoginSuccessful = true, isLoading = false)
+                                        } else {
+                                            auth.signOut()
+                                            uiState = uiState.copy(errorMessage = "Incorrect user type selected.", isLoading = false)
+                                        }
                                     }
                                 } else {
                                     Log.w("LoginVM", "User authenticated but profile not found in Firestore.")
