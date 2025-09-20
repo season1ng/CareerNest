@@ -44,15 +44,15 @@ import kotlinx.coroutines.launch
 @Composable
 fun ApplicationFormScreen(navController: NavController, viewModel: JobViewModel, currentUserId: String) {
     var answer by rememberSaveable { mutableStateOf("") }
-    var isError by remember { mutableStateOf(false) }
-    var errorMessage by remember { mutableStateOf("") }
+    var isError by rememberSaveable { mutableStateOf(false) }
+    var errorMessage by rememberSaveable { mutableStateOf("") }
     val uiState by viewModel.uiState.collectAsState()
     val job = uiState.selectedJob
 
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
 
-    var showSuccessDialog by remember { mutableStateOf(false) }
+    var showSuccessDialog by rememberSaveable { mutableStateOf(false) }
     // Validation function
     fun validateAnswer(): Boolean {
         return when {
