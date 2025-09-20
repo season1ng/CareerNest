@@ -71,6 +71,7 @@ fun EmployeeNavGraph(
     val authManager = remember { AuthManager() }
     val currentUserId = authManager.getCurrentUserId() ?: authManager.getMockUserId()
 
+    val chatViewModel: ChatViewModel = viewModel()
     val context = LocalContext.current.applicationContext
     val userViewModel: UserViewModel = viewModel(factory = UserViewModelFactory(context))
     val jobPreferencesViewModel: JobPreferencesViewModel = viewModel(factory = JobPreferencesViewModelFactory(context))
@@ -102,27 +103,22 @@ fun EmployeeNavGraph(
 //            ChatScreen(navController = navController)
 //        }
         composable("chat") {
-            ChatsScreen(
-                onChatClicked = { chatId ->
-                    // Navigate to a specific chat when an item is clicked
-                    navController.navigate("chat/$chatId")
-                }
-            )
+            ChatScreen(chatViewModel = chatViewModel)
         }
 
 // Add a route for a specific chat, passing the chatId as an argument
-        composable("chat/{chatId}") {
-            // We need a custom factory to pass the chatId to the ViewModel
-            val chatViewModel: ChatViewModel = viewModel(
-                factory = object : ViewModelProvider.Factory {
-                    override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T {
-                        val savedStateHandle = extras.createSavedStateHandle()
-                        return ChatViewModel(savedStateHandle) as T
-                    }
-                }
-            )
-            ChatScreen(chatViewModel = chatViewModel)
-        }
+//        composable("chat/{chatId}") {
+//            // We need a custom factory to pass the chatId to the ViewModel
+//            val chatViewModel: ChatViewModel = viewModel(
+//                factory = object : ViewModelProvider.Factory {
+//                    override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T {
+//                        val savedStateHandle = extras.createSavedStateHandle()
+//                        return ChatViewModel(savedStateHandle) as T
+//                    }
+//                }
+//            )
+//            ChatScreen(chatViewModel = chatViewModel)
+//        }
         composable("forgot_password") {
             ForgotPasswordScreen(
                 onBackClicked = {
