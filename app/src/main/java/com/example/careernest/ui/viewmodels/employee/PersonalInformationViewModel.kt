@@ -12,7 +12,8 @@ data class PersonalInfoUiState(
     val homeLocation: String = "",
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
-    val emailError: String? = null
+    val emailError: String? = null,
+    val isInitialized: Boolean = false
 )
 
 class PersonalInformationViewModel : ViewModel() {
@@ -43,6 +44,19 @@ class PersonalInformationViewModel : ViewModel() {
 
     fun updateHomeLocation(homeLocation: String) {
         _uiState.value = _uiState.value.copy(homeLocation = homeLocation)
+    }
+
+    fun initializeFromUser(firstName: String, lastName: String, email: String, phoneNumber: String, homeLocation: String) {
+        if (!_uiState.value.isInitialized) {
+            _uiState.value = _uiState.value.copy(
+                firstName = firstName,
+                lastName = lastName,
+                email = email,
+                phoneNumber = phoneNumber,
+                homeLocation = homeLocation,
+                isInitialized = true
+            )
+        }
     }
 
     fun savePersonalInfo() {

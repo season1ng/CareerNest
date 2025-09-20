@@ -104,35 +104,55 @@ fun ResumeFormScreen(
                     value = personalInfo.fullName,
                     onValueChange = { formViewModel.updatePersonalInfo(personalInfo.copy(fullName = it)) },
                     label = { Text("Full Name") },
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = Color.Black,
+                        unfocusedTextColor = Color.Black
+                    )
                 )
                 
                 OutlinedTextField(
                     value = personalInfo.title,
                     onValueChange = { formViewModel.updatePersonalInfo(personalInfo.copy(title = it)) },
                     label = { Text("Job Title") },
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = Color.Black,
+                        unfocusedTextColor = Color.Black
+                    )
                 )
                 
                 OutlinedTextField(
                     value = personalInfo.phone,
                     onValueChange = { formViewModel.updatePersonalInfo(personalInfo.copy(phone = it)) },
                     label = { Text("Phone Number") },
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = Color.Black,
+                        unfocusedTextColor = Color.Black
+                    )
                 )
                 
                 OutlinedTextField(
                     value = personalInfo.email,
                     onValueChange = { formViewModel.updatePersonalInfo(personalInfo.copy(email = it)) },
                     label = { Text("Email") },
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = Color.Black,
+                        unfocusedTextColor = Color.Black
+                    )
                 )
                 
                 OutlinedTextField(
                     value = personalInfo.address,
                     onValueChange = { formViewModel.updatePersonalInfo(personalInfo.copy(address = it)) },
                     label = { Text("Address") },
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = Color.Black,
+                        unfocusedTextColor = Color.Black
+                    )
                 )
                 
                 OutlinedTextField(
@@ -141,7 +161,11 @@ fun ResumeFormScreen(
                     label = { Text("Profile Summary") },
                     modifier = Modifier.fillMaxWidth(),
                     minLines = 3,
-                    maxLines = 5
+                    maxLines = 5,
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = Color.Black,
+                        unfocusedTextColor = Color.Black
+                    )
                 )
             }
         }
@@ -205,7 +229,11 @@ fun ResumeFormScreen(
                                 formViewModel.updateEducationItem(index, education.copy(degree = it))
                             },
                             label = { Text("Degree") },
-                            modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
+                            modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedTextColor = Color.Black,
+                                unfocusedTextColor = Color.Black
+                            )
                         )
                         
                         OutlinedTextField(
@@ -214,7 +242,11 @@ fun ResumeFormScreen(
                                 formViewModel.updateEducationItem(index, education.copy(institution = it))
                             },
                             label = { Text("Institution") },
-                            modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
+                            modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedTextColor = Color.Black,
+                                unfocusedTextColor = Color.Black
+                            )
                         )
                         
                         OutlinedTextField(
@@ -223,7 +255,11 @@ fun ResumeFormScreen(
                                 formViewModel.updateEducationItem(index, education.copy(location = it))
                             },
                             label = { Text("Location") },
-                            modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
+                            modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedTextColor = Color.Black,
+                                unfocusedTextColor = Color.Black
+                            )
                         )
                         
                         OutlinedTextField(
@@ -232,7 +268,11 @@ fun ResumeFormScreen(
                                 formViewModel.updateEducationItem(index, education.copy(department = it))
                             },
                             label = { Text("Department/Field") },
-                            modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
+                            modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedTextColor = Color.Black,
+                                unfocusedTextColor = Color.Black
+                            )
                         )
                         
                         Row(
@@ -245,7 +285,11 @@ fun ResumeFormScreen(
                                     formViewModel.updateEducationItem(index, education.copy(startYear = it))
                                 },
                                 label = { Text("Start Year") },
-                                modifier = Modifier.weight(1f)
+                                modifier = Modifier.weight(1f),
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    focusedTextColor = Color.Black,
+                                    unfocusedTextColor = Color.Black
+                                )
                             )
                             
                             OutlinedTextField(
@@ -254,7 +298,11 @@ fun ResumeFormScreen(
                                     formViewModel.updateEducationItem(index, education.copy(endYear = it))
                                 },
                                 label = { Text("End Year") },
-                                modifier = Modifier.weight(1f)
+                                modifier = Modifier.weight(1f),
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    focusedTextColor = Color.Black,
+                                    unfocusedTextColor = Color.Black
+                                )
                             )
                         }
                     }
@@ -332,7 +380,11 @@ fun ResumeFormScreen(
                                 formViewModel.updateWorkExperienceItem(index, experience.copy(position = it))
                             },
                             label = { Text("Position") },
-                            modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
+                            modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedTextColor = Color.Black,
+                                unfocusedTextColor = Color.Black
+                            )
                         )
                         
                         OutlinedTextField(
@@ -341,7 +393,11 @@ fun ResumeFormScreen(
                                 formViewModel.updateWorkExperienceItem(index, experience.copy(company = it))
                             },
                             label = { Text("Company") },
-                            modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
+                            modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedTextColor = Color.Black,
+                                unfocusedTextColor = Color.Black
+                            )
                         )
                         
                         OutlinedTextField(
@@ -350,7 +406,11 @@ fun ResumeFormScreen(
                                 formViewModel.updateWorkExperienceItem(index, experience.copy(location = it))
                             },
                             label = { Text("Location") },
-                            modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
+                            modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedTextColor = Color.Black,
+                                unfocusedTextColor = Color.Black
+                            )
                         )
                         
                         Row(
@@ -363,7 +423,11 @@ fun ResumeFormScreen(
                                     formViewModel.updateWorkExperienceItem(index, experience.copy(startDate = it))
                                 },
                                 label = { Text("Start Date") },
-                                modifier = Modifier.weight(1f)
+                                modifier = Modifier.weight(1f),
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    focusedTextColor = Color.Black,
+                                    unfocusedTextColor = Color.Black
+                                )
                             )
                             
                             OutlinedTextField(
@@ -372,7 +436,11 @@ fun ResumeFormScreen(
                                     formViewModel.updateWorkExperienceItem(index, experience.copy(endDate = it))
                                 },
                                 label = { Text("End Date") },
-                                modifier = Modifier.weight(1f)
+                                modifier = Modifier.weight(1f),
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    focusedTextColor = Color.Black,
+                                    unfocusedTextColor = Color.Black
+                                )
                             )
                         }
                         
@@ -394,7 +462,11 @@ fun ResumeFormScreen(
                                         formViewModel.updateWorkExperienceResponsibility(index, respIndex, newValue)
                                     },
                                     label = { Text("Responsibility ${respIndex + 1}") },
-                                    modifier = Modifier.weight(1f).padding(end = 8.dp)
+                                    modifier = Modifier.weight(1f).padding(end = 8.dp),
+                                    colors = OutlinedTextFieldDefaults.colors(
+                                        focusedTextColor = Color.Black,
+                                        unfocusedTextColor = Color.Black
+                                    )
                                 )
                                 IconButton(
                                     onClick = {
@@ -444,7 +516,11 @@ fun ResumeFormScreen(
                         value = newSkill,
                         onValueChange = { formViewModel.updateNewSkill(it) },
                         label = { Text("Add Skill") },
-                        modifier = Modifier.weight(1f).padding(end = 8.dp)
+                        modifier = Modifier.weight(1f).padding(end = 8.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedTextColor = Color.Black,
+                            unfocusedTextColor = Color.Black
+                        )
                     )
                     Button(
                         onClick = {
@@ -525,7 +601,11 @@ fun ResumeFormScreen(
                                 formViewModel.updateAdditionalExpertiseItem(index, expertise.copy(skill = it))
                             },
                             label = { Text("Skill") },
-                            modifier = Modifier.weight(1f).padding(end = 8.dp)
+                            modifier = Modifier.weight(1f).padding(end = 8.dp),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedTextColor = Color.Black,
+                                unfocusedTextColor = Color.Black
+                            )
                         )
                         OutlinedTextField(
                             value = expertise.experience,

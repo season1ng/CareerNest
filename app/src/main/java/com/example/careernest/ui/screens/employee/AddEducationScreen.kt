@@ -189,7 +189,9 @@ fun EducationField(
                 unfocusedContainerColor = Color(0xFF9CA3AF).copy(alpha = 0.3f),
                 focusedContainerColor = Color(0xFF9CA3AF).copy(alpha = 0.3f),
                 unfocusedBorderColor = Color.Transparent,
-                focusedBorderColor = Color(0xFF3B82F6)
+                focusedBorderColor = Color(0xFF3B82F6),
+                focusedTextColor = Color.Black,
+                unfocusedTextColor = Color.Black
             ),
             singleLine = singleLine,
             minLines = minLines
